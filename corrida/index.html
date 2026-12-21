@@ -14,70 +14,76 @@
   <link rel="stylesheet" href="race.css">
 </head>
 <body>
-  <canvas id="scene" aria-label="Corrida pelas ruas de Budapeste"></canvas>
+  <canvas id="scene" aria-hidden="true"></canvas>
 
   <header class="topbar">
-    <a class="btn icon" href="../" data-nav aria-label="Voltar aos jogos">←</a>
+    <a class="btn icon" href="../" data-nav data-i18n-attr="aria-label:nav.back">←</a>
     <span class="spacer"></span>
-    <button class="btn icon" id="pause-btn" type="button" aria-label="Pausa" hidden>
+    <button class="btn icon" id="pause-btn" type="button" data-i18n-attr="aria-label:r.pause" hidden>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
     </button>
+    <button class="btn lang" data-lang-toggle type="button">EN</button>
     <button class="btn icon" data-mute-toggle type="button"></button>
   </header>
 
   <div class="hud" id="hud" hidden>
-    <div class="clock" id="clock" aria-live="off">23:42</div>
-    <div class="track" aria-hidden="true">
-      <span class="t-start">✈️</span>
-      <div class="bar"><i id="fill"></i><span class="me" id="me"></span></div>
-      <span class="t-end">🛥️</span>
+    <div class="clock" id="clock">23:50</div>
+    <div class="hud-row">
+      <span class="hearts" id="hearts" role="img"></span>
+      <span class="where" id="where"></span>
+      <span class="cakes"><span aria-hidden="true">🥐</span> <b id="cakes">0</b></span>
     </div>
-    <div class="hud-row"><span class="where" id="where">Aeroporto</span><span class="cakes"><span aria-hidden="true">🥐</span> <b id="cakes">0</b></span></div>
   </div>
 
   <div class="banner" id="banner" aria-live="polite"></div>
   <div class="count" id="count" aria-live="assertive"></div>
 
   <div class="pad" id="pad" hidden>
-    <button type="button" id="btn-roll" aria-label="Rebolar">⟳<small>Rebolar</small></button>
-    <button type="button" id="btn-jump" aria-label="Saltar">⤒<small>Saltar</small></button>
+    <div class="dpad">
+      <button type="button" id="btn-left" data-i18n-attr="aria-label:r.left">◀</button>
+      <button type="button" id="btn-right" data-i18n-attr="aria-label:r.right">▶</button>
+    </div>
+    <button type="button" id="btn-jump" class="jump" data-i18n-attr="aria-label:r.jump">⤒<small data-i18n="r.jumpS">Saltar</small></button>
   </div>
 
   <section class="panel overlay" id="start">
-    <div class="duo" id="start-duo"></div>
-    <h1>Corrida para o Barco</h1>
-    <p id="story">Acabaram de aterrar em Budapeste e são 23:42 de 31 de dezembro. O barco no Danúbio sai à meia-noite em ponto, para verem o fogo de artifício. Corram!</p>
+    <img class="art" src="../assets/art/card.webp" alt="" width="900" height="1200">
+    <h1 data-i18n="r.title">Corrida para o Barco</h1>
+    <p id="story"></p>
     <ul class="howto">
-      <li><span class="k"><kbd>Espaço</kbd><kbd>↑</kbd></span><span>saltar (duas vezes = salto duplo)</span></li>
-      <li><span class="k"><kbd>↓</kbd></span><span>rebolar como uma bola de picos</span></li>
-      <li><span class="k">🥐</span><span>apanhem kürtőskalács pelo caminho</span></li>
-      <li><span class="k">🎫</span><span>bilhete de elétrico = boleia no elétrico 2</span></li>
+      <li><span class="k"><kbd>←</kbd><kbd>→</kbd></span><span data-i18n="r.hMove">andar</span></li>
+      <li><span class="k"><kbd>Espaço</kbd></span><span data-i18n="r.hJump">saltar (mais tempo = mais alto)</span></li>
+      <li><span class="k">🐦</span><span data-i18n="r.hStomp">saltem em cima dos pombos e bolas de neve</span></li>
+      <li><span class="k">🎁</span><span data-i18n="r.hBox">batam com a cabeça nas caixas de presente</span></li>
+      <li><span class="k">🫓</span><span data-i18n="r.hLangos">um lángos dá mais um coração</span></li>
     </ul>
-    <p class="touch-tip">No telemóvel: toquem no ecrã para saltar e deslizem para baixo para rebolar (ou usem os botões).</p>
+    <p class="touch-tip" data-i18n="r.touch">No telemóvel: setas à esquerda, saltar à direita.</p>
     <p class="muted" id="best-line"></p>
-    <button class="btn primary big" id="start-btn" type="button">▶ Correr!</button>
+    <button class="btn primary big" id="start-btn" type="button" data-i18n="r.start">▶ Correr!</button>
   </section>
 
   <section class="panel overlay" id="paused" hidden>
-    <h2>Pausa</h2>
-    <p>O relógio também parou. Respirem fundo.</p>
+    <h2 data-i18n="r.paused">Pausa</h2>
+    <p data-i18n="r.pausedP">O relógio também parou.</p>
     <div class="actions">
-      <button class="btn primary big" id="resume-btn" type="button">▶ Continuar</button>
-      <a class="btn big" href="../" data-nav>Sair</a>
+      <button class="btn primary big" id="resume-btn" type="button" data-i18n="r.resume">▶ Continuar</button>
+      <a class="btn big" href="../" data-nav data-i18n="common.other">Outros jogos</a>
     </div>
   </section>
 
   <section class="panel overlay end" id="end" hidden>
+    <img class="art" id="end-art" src="../assets/art/fireworks.webp" alt="" width="1000" height="1333" hidden>
     <div class="duo" id="end-duo"></div>
     <h2 id="end-h"></h2>
     <p id="end-text"></p>
     <div class="actions">
-      <button class="btn primary big" id="again-btn" type="button">↻ Correr outra vez</button>
-      <a class="btn big" href="../" data-nav>Outros jogos</a>
+      <button class="btn primary big" id="again-btn" type="button" data-i18n="common.again">↻ Outra vez</button>
+      <a class="btn big" href="../" data-nav data-i18n="common.other">Outros jogos</a>
     </div>
   </section>
 
   <script src="../assets/js/jam.js"></script>
+  <script src="../assets/js/i18n.js"></script>
   <script src="../assets/js/hedgehog.js"></script>
   <script src="race.js"></script>
 </body>

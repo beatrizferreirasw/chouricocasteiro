@@ -20,8 +20,9 @@
     .score { font: 800 22px/1 var(--font-display); color: var(--gold); min-width: 64px; text-align: right; }
 
     .hosts { display: flex; justify-content: space-between; align-items: flex-end; height: 92px; margin: 0 -6px -18px; position: relative; z-index: 2; pointer-events: none; }
-    .hosts div { width: 128px; }
-    .hosts svg { width: 100%; height: auto; display: block; }
+    /* painting is ~0.77 wide per 1 tall: 92px tall → ~71px wide */
+    .hosts > div { width: 72px; margin: 0 10px; }
+    .hosts .hh { display: block; width: 100%; }
     .hosts div.hop { animation: hop .5s ease; }
     @keyframes hop { 40% { transform: translateY(-16px); } }
     .hosts .hint { align-self: center; font: 800 14px var(--font-body); color: var(--muted); }
@@ -49,15 +50,16 @@
     .fact b { display: block; font: 800 18px var(--font-display); margin-bottom: 2px; }
     .next { margin-top: 14px; width: 100%; }
     @media (min-width: 640px) { .opts { grid-template-columns: 1fr 1fr; } }
-    .overlay .duo svg { width: 116px; }
+    .overlay .duo .hh { width: 100px; }
   </style>
 </head>
 <body>
   <div class="snow" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="btn icon" href="../" data-nav aria-label="Voltar aos jogos">←</a>
-    <h1>Quiz de Budapeste</h1>
+    <a class="btn icon" href="../" data-nav aria-label="Voltar aos jogos" data-i18n-attr="aria-label:nav.back">←</a>
+    <h1 data-i18n="qz.title">Quiz de Budapeste</h1>
     <span class="spacer"></span>
+    <button class="btn lang" data-lang-toggle type="button">EN</button>
     <button class="btn icon" data-mute-toggle type="button"></button>
   </header>
 
@@ -78,10 +80,10 @@
 
   <section class="panel overlay" id="intro">
     <div class="duo" id="intro-duo"></div>
-    <h1>Quiz de Budapeste</h1>
-    <p>10 perguntas sobre a cidade, a comida e as tradições do Ano Novo húngaro. 20 segundos por pergunta: quanto mais depressa, mais pontos.</p>
+    <h1 data-i18n="qz.title">Quiz de Budapeste</h1>
+    <p data-i18n="qz.intro">10 perguntas sobre a cidade, a comida e as tradições do Ano Novo húngaro. 20 segundos por pergunta: quanto mais depressa, mais pontos.</p>
     <p class="muted" id="best-line"></p>
-    <button class="btn primary big" id="start" type="button">Começar 🧠</button>
+    <button class="btn primary big" id="start" type="button" data-i18n="qz.start">Começar 🧠</button>
   </section>
 
   <section class="panel overlay" id="end" hidden>
@@ -89,24 +91,54 @@
     <h2 id="end-h"></h2>
     <p id="end-text"></p>
     <div class="actions">
-      <button class="btn primary big" id="again" type="button">↻ Outra ronda</button>
-      <a class="btn big" href="../" data-nav>Outros jogos</a>
+      <button class="btn primary big" id="again" type="button" data-i18n="qz.again">↻ Outra ronda</button>
+      <a class="btn big" href="../" data-nav data-i18n="common.other">Outros jogos</a>
     </div>
   </section>
 
   <script src="../assets/js/jam.js"></script>
+  <script src="../assets/js/i18n.js"></script>
   <script src="../assets/js/hedgehog.js"></script>
   <script src="questions.js"></script>
   <script>
+    I18n.add({
+      "qz.title": { pt: "Quiz de Budapeste", en: "Budapest Quiz" },
+      "qz.doctitle": { pt: "Quiz de Budapeste · Ouriços em Budapeste", en: "Budapest Quiz · Hedgehogs in Budapest" },
+      "qz.intro": { pt: "10 perguntas sobre a cidade, a comida e as tradições do Ano Novo húngaro. 20 segundos por pergunta: quanto mais depressa, mais pontos.", en: "10 questions about the city, the food and Hungarian New Year traditions. 20 seconds per question: the faster you answer, the more points you get." },
+      "qz.start": { pt: "Começar 🧠", en: "Start 🧠" },
+      "qz.again": { pt: "↻ Outra ronda", en: "↻ Another round" },
+      "qz.best": { pt: "Recorde: {n}/10 certas", en: "Best: {n}/10 correct" },
+      "qz.num": { pt: "Pergunta {n} de {total}", en: "Question {n} of {total}" },
+      "qz.timeHint": { pt: "Tempo!", en: "Time!" },
+      "qz.ok1": { pt: "Certo!", en: "Correct!" },
+      "qz.ok2": { pt: "Isso mesmo!", en: "That's right!" },
+      "qz.ok3": { pt: "Muito bem!", en: "Well done!" },
+      "qz.ok4": { pt: "Szuper!", en: "Szuper!" },
+      "qz.wrong": { pt: "Ups!", en: "Oops!" },
+      "qz.timeout": { pt: "Acabou o tempo!", en: "Time's up!" },
+      "qz.next": { pt: "Próxima ▶", en: "Next ▶" },
+      "qz.result": { pt: "Ver resultado 🏁", en: "See results 🏁" },
+      "qz.end10": { pt: "Guias oficiais de Budapeste! 🏆", en: "Official Budapest tour guides! 🏆" },
+      "qz.end7": { pt: "Quase húngaros! 🇭🇺", en: "Practically Hungarian! 🇭🇺" },
+      "qz.end4": { pt: "Nada mal! 🙂", en: "Not bad! 🙂" },
+      "qz.end0": { pt: "Precisam de mais uma viagem 😅", en: "Time for another trip 😅" },
+      "qz.endText": { pt: "{right} de {total} certas · {points} pontos.", en: "{right} of {total} correct · {points} points." },
+    });
     (function () {
       const { sfx, fx, store } = Jam;
       const $ = (id) => document.getElementById(id);
+      const t = I18n.t, pick = I18n.pick;
       const pair = Hedgehog.load();
       const ROUNDS = 10, TIME = 20;
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      // stable id for the "seen" store: the Portuguese question text (same as before, so old saves still match)
+      const qid = (q) => q.q.pt;
 
+      // state: order = shuffled option indexes for the current question (0 = correct);
+      // picked = option index chosen (null = timeout); okKey = which "right" title was drawn
       let qs = [], i = 0, right = 0, points = 0, results = [], tLeft = 0, raf = 0, last = 0, answered = false;
+      let order = [], picked = null, okKey = "qz.ok1", lastEnd = null;
 
       function hosts(pose0, pose1) {
         $("host-0").innerHTML = Hedgehog.svg(pair[0], { pose: pose0, label: false });
@@ -118,28 +150,47 @@
         sfx.unlock(); sfx.click();
         // avoid repeating the last round's questions when possible
         const seen = store.get("quiz-seen", []);
-        const fresh = QUIZ.filter((q) => !seen.includes(q.q));
+        const fresh = QUIZ.filter((q) => !seen.includes(qid(q)));
         const pool = fresh.length >= ROUNDS ? fresh : QUIZ;
         qs = shuffle(pool).slice(0, ROUNDS);
-        store.set("quiz-seen", fresh.length >= ROUNDS ? seen.concat(qs.map((q) => q.q)) : qs.map((q) => q.q));
-        i = 0; right = 0; points = 0; results = [];
+        store.set("quiz-seen", fresh.length >= ROUNDS ? seen.concat(qs.map(qid)) : qs.map(qid));
+        i = 0; right = 0; points = 0; results = []; lastEnd = null;
         $("intro").hidden = true; $("end").hidden = true; $("game").hidden = false;
         show();
       }
 
       function show() {
-        answered = false;
+        answered = false; picked = null;
         const q = qs[i];
+        order = shuffle(q.a.pt.map((_, k) => k));
         hosts("stand");
         $("hint").textContent = "";
-        $("num").textContent = `Pergunta ${i + 1} de ${ROUNDS}`;
-        $("question").textContent = q.q;
-        const opts = shuffle(q.a.map((text, k) => ({ text, ok: k === 0 })));
-        $("opts").innerHTML = opts.map((o, k) => `<button class="opt" type="button" data-ok="${o.ok}"><span class="l">${"ABCD"[k]}</span><span>${esc(o.text)}</span></button>`).join("");
+        renderQuestion();
         $("after").innerHTML = "";
         $("progress").innerHTML = Array.from({ length: ROUNDS }, (_, k) => `<i class="${results[k] === true ? "ok" : results[k] === false ? "ko" : k === i ? "now" : ""}"></i>`).join("");
         tLeft = TIME; last = performance.now();
         cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+      }
+
+      // draws number, question and options in the current language, keeping order and answer state
+      function renderQuestion() {
+        const q = qs[i];
+        const texts = pick(q.a);
+        $("num").textContent = t("qz.num", { n: i + 1, total: ROUNDS });
+        $("question").textContent = pick(q.q);
+        $("opts").innerHTML = order.map((k, pos) => {
+          let cls = "opt";
+          if (answered) { if (k === 0) cls += " right"; else if (k === picked) cls += " wrong"; }
+          return `<button class="${cls}" type="button" data-k="${k}" data-ok="${k === 0}"${answered ? " disabled" : ""}><span class="l">${"ABCD"[pos]}</span><span>${esc(texts[k])}</span></button>`;
+        }).join("");
+      }
+
+      function renderAfter() {
+        const ok = results[i] === true;
+        const title = ok ? t(okKey) : picked != null ? t("qz.wrong") : t("qz.timeout");
+        $("after").innerHTML = `<p class="fact"><b>${esc(title)}</b>${esc(pick(qs[i].fact))}</p>
+          <button class="btn primary big next" type="button" id="next">${esc(i + 1 < ROUNDS ? t("qz.next") : t("qz.result"))}</button>`;
+        $("next").addEventListener("click", next);
       }
 
       function tick(now) {
@@ -155,7 +206,8 @@
       function answer(btn) {
         if (answered) return;
         answered = true; cancelAnimationFrame(raf);
-        const ok = !!btn && btn.dataset.ok === "true";
+        picked = btn ? +btn.dataset.k : null;
+        const ok = picked === 0;
         document.querySelectorAll(".opt").forEach((b) => { b.disabled = true; if (b.dataset.ok === "true") b.classList.add("right"); });
         if (btn && !ok) btn.classList.add("wrong");
         results[i] = ok;
@@ -165,23 +217,28 @@
           points += gain;
           sfx.good(); hosts("happy"); hop();
           $("hint").textContent = `+${gain}`;
+          okKey = "qz.ok" + (1 + Math.floor(Math.random() * 4));
         } else {
           sfx.bad(); hosts("sad");
-          $("hint").textContent = btn ? "" : "Tempo!";
+          $("hint").textContent = btn ? "" : t("qz.timeHint");
         }
         $("score").textContent = `${points} pts`;
-        const title = ok ? ["Certo!", "Isso mesmo!", "Muito bem!", "Szuper!"][Math.floor(Math.random() * 4)] : btn ? "Ups!" : "Acabou o tempo!";
-        $("after").innerHTML = `<p class="fact"><b>${title}</b>${esc(qs[i].fact)}</p>
-          <button class="btn primary big next" type="button" id="next">${i + 1 < ROUNDS ? "Próxima ▶" : "Ver resultado 🏁"}</button>`;
-        $("next").addEventListener("click", next);
+        renderAfter();
         $("next").focus({ preventScroll: true });
         $("after").scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
       function next() {
+        if (!$("end").hidden) return;
         sfx.click();
-        i++;
-        if (i < ROUNDS) { show(); scrollTo({ top: 0, behavior: "smooth" }); } else finish();
+        if (i + 1 < ROUNDS) { i++; show(); scrollTo({ top: 0, behavior: "smooth" }); } else finish();
+      }
+
+      function renderEnd() {
+        if (!lastEnd) return;
+        const { record } = lastEnd;
+        $("end-h").textContent = t(right === 10 ? "qz.end10" : right >= 7 ? "qz.end7" : right >= 4 ? "qz.end4" : "qz.end0");
+        $("end-text").textContent = t("qz.endText", { right, total: ROUNDS, points }) + (record ? t("common.record") : "");
       }
 
       function finish() {
@@ -189,25 +246,46 @@
         const record = prev == null || right > prev;
         if (record) store.set("quiz-best", right);
         const good = right >= 7;
-        $("end-duo").innerHTML = Hedgehog.svg(pair[0], { pose: good ? "happy" : right >= 4 ? "stand" : "sad", label: false }) + Hedgehog.svg(pair[1], { pose: good ? "happy" : right >= 4 ? "stand" : "sad", flip: true, label: false });
-        $("end-h").textContent = right === 10 ? "Guias oficiais de Budapeste! 🏆" : good ? "Quase húngaros! 🇭🇺" : right >= 4 ? "Nada mal! 🙂" : "Precisam de mais uma viagem 😅";
-        $("end-text").textContent = `${right} de ${ROUNDS} certas · ${points} pontos.` + (record ? " Novo recorde!" : "");
+        const pose = good ? "happy" : right >= 4 ? "stand" : "sad";
+        $("end-duo").innerHTML = Hedgehog.svg(pair[0], { pose, label: false }) + Hedgehog.svg(pair[1], { pose, flip: true, label: false });
+        lastEnd = { record };
+        renderEnd();
+        renderBest();
         $("end").hidden = false;
         if (good) { sfx.fanfare(); fx.burst({ y: innerHeight * 0.3 }); } else sfx.win();
       }
 
+      function renderBest() {
+        const best = store.get("quiz-best", null);
+        $("best-line").textContent = best != null ? t("qz.best", { n: best }) : "";
+      }
+
       $("opts").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b) answer(b); });
       addEventListener("keydown", (e) => {
-        if ($("game").hidden || answered) { if (answered && e.key === "Enter" && $("next")) { e.preventDefault(); next(); } return; }
+        if ($("game").hidden || answered) { if (answered && !$("game").hidden && $("end").hidden && e.key === "Enter" && $("next")) { e.preventDefault(); next(); } return; }
         const k = "1234abcd".indexOf(e.key.toLowerCase());
         if (k >= 0) { const b = document.querySelectorAll(".opt")[k % 4]; if (b) answer(b); }
       });
       $("start").addEventListener("click", start);
       $("again").addEventListener("click", start);
 
+      document.addEventListener("langchange", () => {
+        document.title = t("qz.doctitle");
+        renderBest();
+        renderEnd();
+        if (!qs.length) return;
+        renderQuestion();
+        if (answered) {
+          const focused = document.activeElement && document.activeElement.id === "next";
+          if (results[i] === false && picked == null) $("hint").textContent = t("qz.timeHint");
+          renderAfter();
+          if (focused) $("next").focus({ preventScroll: true });
+        }
+      });
+
+      document.title = t("qz.doctitle");
       $("intro-duo").innerHTML = Hedgehog.svg(pair[0], { label: false }) + Hedgehog.svg(pair[1], { flip: true, label: false });
-      const best = store.get("quiz-best", null);
-      $("best-line").textContent = best != null ? `Recorde: ${best}/10 certas` : "";
+      renderBest();
     })();
   </script>
 </body>

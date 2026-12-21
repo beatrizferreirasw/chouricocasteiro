@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Banca de Lángos · Ouriços em Budapeste</title>
-  <meta name="theme-color" content="#1a2450">
+  <meta name="theme-color" content="#120d1f">
   <link rel="icon" href="../assets/art/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,84 +15,93 @@
 <body>
   <div class="snow" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="btn icon" href="../" data-nav aria-label="Voltar aos jogos">←</a>
-    <h1>Banca de Lángos</h1>
+    <a class="btn icon" href="../" data-nav aria-label="Voltar aos jogos" data-i18n-attr="aria-label:nav.back">←</a>
+    <h1 data-i18n="lg.title">Banca de Lángos</h1>
     <span class="spacer"></span>
+    <button class="btn lang" data-lang-toggle type="button">EN</button>
     <button class="btn icon" data-mute-toggle type="button"></button>
   </header>
 
   <main class="shop" id="shop">
     <div class="hud">
-      <div class="stat"><span>Caixa</span><b id="money">0 Ft</b></div>
-      <div class="stat"><span>Clientes</span><b id="served">0/8</b></div>
-      <div class="stat"><span>Recorde</span><b id="best">—</b></div>
+      <div class="stat"><span data-i18n="lg.till">Caixa</span><b id="money">0 Ft</b></div>
+      <div class="stat"><span data-i18n="lg.customers">Clientes</span><b id="served">0/8</b></div>
+      <div class="stat"><span data-i18n="lg.best">Recorde</span><b id="best">—</b></div>
     </div>
 
-    <!-- customer at the window -->
-    <section class="window" aria-live="polite">
-      <div class="awning" aria-hidden="true"></div>
-      <div class="queue" id="queue" aria-hidden="true"></div>
-      <div class="customer" id="customer">
-        <div class="face" id="cust-face"></div>
-        <div class="bubble">
-          <p class="hello" id="cust-say"></p>
-          <ol class="ticket" id="ticket"></ol>
-          <div class="patience" aria-hidden="true"><i id="patience"></i></div>
-        </div>
+    <!-- the stall -->
+    <section class="stall">
+      <div class="roof" aria-hidden="true">
+        <div class="awning"></div>
+        <div class="lights" id="lights"></div>
+        <div class="sign"><span>LÁNGOS</span></div>
       </div>
-      <div class="chefs" aria-hidden="true"><div id="chef-0"></div><div id="chef-1"></div></div>
+
+      <div class="bubble" id="bubble" aria-live="polite">
+        <p class="hello" id="cust-say"></p>
+        <ol class="ticket" id="ticket"></ol>
+        <div class="patience" aria-hidden="true"><i id="patience"></i></div>
+      </div>
+
+      <div class="stage">
+        <div class="backwall" aria-hidden="true"><div class="steam wall-steam"><i></i><i></i><i></i></div></div>
+        <div class="chefs" aria-hidden="true"><div class="chef" id="chef-0"></div><div class="chef" id="chef-1"></div></div>
+        <div class="counter" aria-hidden="true"><div class="till" id="till"></div></div>
+        <div class="queue" id="queue" aria-hidden="true"></div>
+        <div class="customer" id="customer" aria-hidden="true"></div>
+      </div>
     </section>
 
     <!-- the kitchen -->
     <section class="kitchen">
       <div class="station fryer-st">
-        <button class="fryer" id="fryer" type="button" aria-label="Fritadeira">
-          <span class="oil" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="in-oil" id="in-oil"></span>
-        </button>
+        <button class="fryer" id="fryer" type="button" aria-label="Fritadeira" data-i18n-attr="aria-label:lg.fryer"></button>
         <div class="meter" aria-hidden="true">
           <div class="zones"><i class="raw"></i><i class="ok"></i><i class="gold"></i><i class="ok"></i><i class="burnt"></i></div>
           <b id="needle"></b>
         </div>
-        <button class="btn gold" id="take" type="button" disabled>Tirar ⤴</button>
+        <button class="btn gold" id="take" type="button" disabled><span data-i18n="lg.take">Tirar</span> ⤴</button>
       </div>
       <div class="station plate-st">
-        <div class="plate" id="plate" aria-label="Prato"></div>
+        <div class="plate" id="plate" role="img" aria-label="Prato" data-i18n-attr="aria-label:lg.plate"><div class="on-plate" id="on-plate"></div><div class="steam plate-steam" aria-hidden="true"><i></i><i></i><i></i></div></div>
         <div class="plate-actions">
-          <button class="btn icon" id="trash" type="button" aria-label="Deitar fora" disabled>🗑️</button>
-          <button class="btn green" id="serve" type="button" disabled>Servir ✓</button>
+          <button class="btn icon" id="trash" type="button" aria-label="Deitar fora" data-i18n-attr="aria-label:lg.trash" disabled>🗑️</button>
+          <button class="btn green" id="serve" type="button" disabled><span data-i18n="lg.serve">Servir</span> ✓</button>
         </div>
       </div>
     </section>
 
-    <section class="bins" id="bins" aria-label="Ingredientes"></section>
+    <section class="bins" id="bins" aria-label="Ingredientes" data-i18n-attr="aria-label:lg.ingredients"></section>
   </main>
 
   <section class="panel overlay" id="intro">
     <div class="duo" id="intro-duo"></div>
-    <h1>Banca de Lángos</h1>
-    <p>O mercado de Natal da Vörösmarty tér abriu e a banca de lángos é dos ouriços! Oito clientes esfomeados vêm a caminho.</p>
+    <h1 data-i18n="lg.title">Banca de Lángos</h1>
+    <p data-i18n="lg.intro">O mercado de Natal da Vörösmarty tér abriu e a banca de lángos é dos ouriços! Oito clientes esfomeados vêm a caminho.</p>
     <ol class="steps">
-      <li><b>Massa</b> para a fritadeira.</li>
-      <li><b>Tirar</b> quando estiver dourada (zona verde). Nem crua nem queimada!</li>
-      <li>Toppings <b>pela ordem do pedido</b>.</li>
-      <li><b>Servir</b> antes que a paciência acabe.</li>
+      <li data-i18n-html="lg.step1"></li>
+      <li data-i18n-html="lg.step2"></li>
+      <li data-i18n-html="lg.step3"></li>
+      <li data-i18n-html="lg.step4"></li>
     </ol>
-    <p class="muted">Dica: podem fritar a próxima massa enquanto põem os toppings, mas não se esqueçam dela no óleo…</p>
-    <button class="btn primary big" id="open" type="button">Abrir a banca 🫓</button>
+    <p class="muted" data-i18n="lg.tip"></p>
+    <button class="btn primary big" id="open" type="button"><span data-i18n="lg.open">Abrir a banca</span> 🫓</button>
   </section>
 
   <section class="panel overlay" id="end" hidden>
+    <img class="end-art" id="end-art" alt="" width="120" height="160" hidden>
     <div class="duo" id="end-duo"></div>
     <h2 id="end-h"></h2>
     <p id="end-text"></p>
+    <div class="end-stars" id="end-stars" aria-hidden="true"></div>
     <div class="actions">
-      <button class="btn primary big" id="again" type="button">↻ Outro dia</button>
-      <a class="btn big" href="../" data-nav>Outros jogos</a>
+      <button class="btn primary big" id="again" type="button" data-i18n="lg.again">↻ Outro dia</button>
+      <a class="btn big" href="../" data-nav data-i18n="common.other">Outros jogos</a>
     </div>
   </section>
 
   <script src="../assets/js/jam.js"></script>
+  <script src="../assets/js/i18n.js"></script>
   <script src="../assets/js/hedgehog.js"></script>
   <script src="langos.js"></script>
 </body>

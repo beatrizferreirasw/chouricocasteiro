@@ -25,7 +25,8 @@
     .scene .pair { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; align-items: flex-end; width: 46%; }
     .scene .pair div { flex: 1; animation: idle 2.4s ease-in-out infinite; }
     .scene .pair div:last-child { animation-delay: -1.2s; }
-    .scene .pair svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .35)); }
+    .scene .pair .hh { display: block; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .35)); }
+    .scene .pair { width: 40%; gap: 2%; }
     @keyframes idle { 50% { transform: translateY(-5px); } }
     .edit { margin-top: 6px; }
 
@@ -69,9 +70,9 @@
   <div class="snow" aria-hidden="true"></div>
 
   <header class="hero">
-    <div class="hero-actions"><button class="btn icon" data-mute-toggle type="button"></button></div>
+    <div class="hero-actions"><button class="btn lang" data-lang-toggle type="button">EN</button><button class="btn icon" data-mute-toggle type="button"></button></div>
     <p class="eyebrow"><span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span> Budapest Game Jam <span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span></p>
-    <h1 class="title">Ouriços em Budapeste</h1>
+    <h1 class="title" data-i18n="hub.title">Ouriços em Budapeste</h1>
     <p class="sub" id="sub">Dois ouriços cacheiros, uma cidade com duas margens, lángos a estalar e fogo de artifício sobre o Danúbio.</p>
 
     <div class="scene" aria-hidden="true">
@@ -106,16 +107,17 @@
       </svg>
       <div class="pair" id="pair"><div></div><div></div></div>
     </div>
-    <a class="btn gold edit" href="personalizar/" data-nav>✏️ Personalizar ouriços</a>
+    <a class="btn gold edit" href="personalizar/" data-nav data-i18n="hub.edit">✏️ Personalizar ouriços</a>
   </header>
 
   <main>
-    <h2 class="section-title">Jogos <span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span></h2>
+    <h2 class="section-title"><span data-i18n="hub.games">Jogos</span> <span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span></h2>
     <ul class="grid" id="grid" role="list"></ul>
   </main>
-  <footer class="foot">Feito com ❤️ (e muita páprica) · Boldog új évet! 🎆</footer>
+  <footer class="foot" data-i18n="hub.foot">Feito com ❤️ (e muita páprica) · Boldog új évet! 🎆</footer>
 
   <script src="assets/js/jam.js"></script>
+  <script src="assets/js/i18n.js"></script>
   <script src="assets/js/hedgehog.js"></script>
   <script>
     (function () {
@@ -127,41 +129,65 @@
       pair[0].innerHTML = Hedgehog.svg(a, { label: false });
       pair[1].innerHTML = Hedgehog.svg(b, { flip: true, label: false });
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      document.getElementById("sub").textContent = `${a.name} e ${b.name}, uma cidade com duas margens, lángos a estalar e fogo de artifício sobre o Danúbio.`;
+      const { t, pick } = I18n;
+      I18n.add({
+        "hub.title": { pt: "Ouriços em Budapeste", en: "Hedgehogs in Budapest" },
+        "hub.sub": { pt: "{a} e {b}, uma cidade com duas margens, lángos a estalar e fogo de artifício sobre o Danúbio.", en: "{a} and {b}, a city with two banks, sizzling lángos and fireworks over the Danube." },
+        "hub.edit": { pt: "✏️ Personalizar ouriços", en: "✏️ Customise the hedgehogs" },
+        "hub.games": { pt: "Jogos", en: "Games" },
+        "hub.play": { pt: "Jogar ▶", en: "Play ▶" },
+        "hub.soon": { pt: "🔒 Em breve", en: "🔒 Coming soon" },
+        "hub.foot": { pt: "Feito com ❤️ (e muita páprica) · Boldog új évet! 🎆", en: "Made with ❤️ (and lots of paprika) · Boldog új évet! 🎆" },
+      });
 
       // The jam's entries. To add a game: make a folder with an index.html and list it here.
       const GAMES = [
-        { href: "corrida/", ico: "🛥️", title: "Corrida para o Barco", accent: "#f2c14e", featured: true, best: "race-best", bestFmt: (v) => `🏆 ${v} kürtős`,
-          text: "Aterraram em Budapeste às 23:42 da passagem de ano. Atravessem a cidade a correr, do aeroporto até ao barco no Danúbio, antes do fogo de artifício da meia-noite!",
-          tags: ["Corrida", "Ano Novo", "Saltar e rebolar"] },
-        { href: "langos/", ico: "🫓", title: "Banca de Lángos", accent: "#ff9f43", best: "langos-best", bestFmt: (v) => `🏆 ${v} Ft`,
-          text: "O mercado de Natal abriu. Fritem a massa no ponto, ponham os toppings pela ordem certa e sirvam antes que os clientes percam a paciência.",
-          tags: ["Cozinhar", "Rapidez"] },
-        { href: "quiz/", ico: "🧠", title: "Quiz de Budapeste", accent: "#7ad3ff", best: "quiz-best", bestFmt: (v) => `🏆 ${v}/10`,
-          text: "Buda ou Peste? Que carne não se come no Ano Novo? O que é um kürtőskalács? 10 perguntas, 20 segundos cada.",
-          tags: ["Trivia", "Curiosidades"] },
-        { ico: "🛁", title: "Banhos Széchenyi", accent: "#2a9d5c", locked: true,
-          text: "Em breve: relaxar nas termas a apanhar bolhas sem deixar a água arrefecer.", tags: ["Em breve"] },
+        { href: "corrida/", ico: "🛥️", accent: "#f2c14e", featured: true, best: "race-best2", bestFmt: (v) => `🏆 ${v} kürtős`,
+          title: { pt: "Corrida para o Barco", en: "Race to the Boat" },
+          text: { pt: "São 23:50 da passagem de ano e o barco sai à meia-noite! Saltem por Budapeste, do aeroporto ao Danúbio: pombos, bolas de neve, presentes e pontes.", en: "It's 23:50 on New Year's Eve and the boat leaves at midnight! Jump across Budapest from the airport to the Danube: pigeons, snowballs, gift boxes and bridges." },
+          tags: { pt: ["Plataformas", "Ano Novo", "Saltar"], en: ["Platformer", "New Year", "Jumping"] } },
+        { href: "magyar/", ico: "🗣️", accent: "#ff7eb6", best: "magyar-best", bestFmt: (v) => `🏆 ${v}/10`,
+          title: { pt: "Fala Húngaro!", en: "Speak Hungarian!" },
+          text: { pt: "Köszönöm, szívesen, Boldog új évet! Aprendam as frases que dão jeito na viagem — até pedir um lángos ou um kürtőskalács.", en: "Köszönöm, szívesen, Boldog új évet! Learn the phrases you'll need on the trip — even how to order a lángos or a chimney cake." },
+          tags: { pt: ["Aprender", "Frases de viagem", "🔊"], en: ["Learn", "Travel phrases", "🔊"] } },
+        { href: "langos/", ico: "🫓", accent: "#ff9f43", best: "langos-best", bestFmt: (v) => `🏆 ${v} Ft`,
+          title: { pt: "Banca de Lángos", en: "Lángos Stand" },
+          text: { pt: "O mercado de Natal abriu. Fritem a massa no ponto, ponham os toppings pela ordem certa e sirvam antes que os clientes percam a paciência.", en: "The Christmas market is open. Fry the dough just right, add the toppings in order and serve before the customers lose patience." },
+          tags: { pt: ["Cozinhar", "Rapidez"], en: ["Cooking", "Speed"] } },
+        { href: "quiz/", ico: "🧠", accent: "#7ad3ff", best: "quiz-best", bestFmt: (v) => `🏆 ${v}/10`,
+          title: { pt: "Quiz de Budapeste", en: "Budapest Quiz" },
+          text: { pt: "Buda ou Peste? Que carne não se come no Ano Novo? O que é um kürtőskalács? 10 perguntas, 20 segundos cada.", en: "Buda or Pest? Which meat is avoided on New Year's? What is a kürtőskalács? 10 questions, 20 seconds each." },
+          tags: { pt: ["Trivia", "Curiosidades"], en: ["Trivia", "Fun facts"] } },
+        { ico: "🛁", accent: "#2a9d5c", locked: true,
+          title: { pt: "Banhos Széchenyi", en: "Széchenyi Baths" },
+          text: { pt: "Em breve: relaxar nas termas a apanhar bolhas sem deixar a água arrefecer.", en: "Coming soon: relax in the thermal baths catching bubbles before the water cools." },
+          tags: { pt: ["Em breve"], en: ["Coming soon"] } },
       ];
 
-      document.getElementById("grid").innerHTML = GAMES.map((g, i) => {
-        const best = g.best ? Jam.store.get(g.best, null) : null;
-        const inner = `<span class="num">#${String(i + 1).padStart(2, "0")}</span>
-          <div class="ico" aria-hidden="true">${g.ico}</div>
-          <div class="body">
-            <h3>${esc(g.title)}</h3>
-            <p>${esc(g.text)}</p>
-            <div class="tags">${g.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-            <span class="go">${g.locked ? "🔒 Em breve" : "Jogar ▶"}</span>
-          </div>
-          ${best != null ? `<span class="best">${esc(g.bestFmt(best))}</span>` : ""}`;
-        const cls = `card${g.featured ? " featured" : ""}${g.locked ? " locked" : ""}`;
-        const style = `--accent:${g.accent};--i:${i}`;
-        return `<li${g.featured ? ' class="wide"' : ""}>${
-          g.locked ? `<div class="${cls}" style="${style}" aria-disabled="true">${inner}</div>`
-                   : `<a class="${cls}" style="${style}" href="${g.href}" data-nav>${inner}</a>`}</li>`;
-      }).join("");
-      Jam.wireLinks(document.getElementById("grid"));
+      function render() {
+        document.getElementById("sub").textContent = t("hub.sub", { a: a.name, b: b.name });
+        document.title = t("hub.title") + " · Game Jam";
+        document.getElementById("grid").innerHTML = GAMES.map((g, i) => {
+          const best = g.best ? Jam.store.get(g.best, null) : null;
+          const inner = `<span class="num">#${String(i + 1).padStart(2, "0")}</span>
+            <div class="ico" aria-hidden="true">${g.ico}</div>
+            <div class="body">
+              <h3>${esc(pick(g.title))}</h3>
+              <p>${esc(pick(g.text))}</p>
+              <div class="tags">${pick(g.tags).map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+              <span class="go">${g.locked ? t("hub.soon") : t("hub.play")}</span>
+            </div>
+            ${best != null ? `<span class="best">${esc(g.bestFmt(best))}</span>` : ""}`;
+          const cls = `card${g.featured ? " featured" : ""}${g.locked ? " locked" : ""}`;
+          const style = `--accent:${g.accent};--i:${i}`;
+          return `<li${g.featured ? ' class="wide"' : ""}>${
+            g.locked ? `<div class="${cls}" style="${style}" aria-disabled="true">${inner}</div>`
+                     : `<a class="${cls}" style="${style}" href="${g.href}" data-nav>${inner}</a>`}</li>`;
+        }).join("");
+        Jam.wireLinks(document.getElementById("grid"));
+      }
+      render();
+      document.addEventListener("langchange", render);
     })();
   </script>
 </body>

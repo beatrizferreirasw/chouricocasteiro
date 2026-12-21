@@ -102,6 +102,7 @@ img, svg { max-width: 100%; }
 .btn.green { --bg: linear-gradient(180deg, #3fbf7a, var(--green)); --edge: #16603a; border-color: transparent; color: #fff; }
 .btn.primary:hover, .btn.gold:hover, .btn.green:hover { filter: brightness(1.06); }
 .btn.icon { width: 46px; padding: 0; }
+.btn.lang { width: 46px; padding: 0; font: 800 14px/1 var(--font-body); letter-spacing: .04em; }
 .btn.big { min-height: 58px; padding: 14px 28px; font-size: 19px; border-radius: 18px; }
 .btn svg { width: 22px; height: 22px; flex: none; }
 
@@ -146,7 +147,7 @@ canvas.fx-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .overlay h2 { color: var(--gold); }
 .overlay p { color: #dbe3f5; line-height: 1.5; margin: 0 0 14px; }
 .overlay .duo { display: flex; justify-content: center; gap: 0; margin: -6px 0 6px; }
-.overlay .duo svg { width: 120px; height: auto; }
+.overlay .duo .hh { width: 104px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
 .muted { color: var(--muted) !important; font-size: 14px; }
 

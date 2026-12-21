@@ -26,7 +26,7 @@
     .duo button { flex: 1; max-width: 220px; border: 0; padding: 6px 2px 0; background: none; cursor: pointer; border-radius: 16px; transition: transform .2s, background .2s; }
     .duo button[aria-pressed="true"] { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 2px rgba(242, 193, 78, .6); }
     .duo button:not([aria-pressed="true"]) { opacity: .75; transform: scale(.92); }
-    .duo svg { width: 100%; height: auto; display: block; }
+    .duo .hh { display: block; }
     .duo .heart { align-self: center; font-size: 26px; animation: beat 1.2s infinite; margin: 0 -6px; }
     @keyframes beat { 50% { transform: scale(1.25); } }
     .names { display: flex; justify-content: space-around; font: 800 18px/1.2 var(--font-display); margin-top: 4px; }
@@ -63,19 +63,20 @@
 <body>
   <div class="snow" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="btn" href="../" data-nav aria-label="Voltar aos jogos" id="back">← Jogos</a>
+    <a class="btn" href="../" data-nav data-i18n="nav.games" data-i18n-attr="aria-label:nav.back" id="back">← Jogos</a>
     <span class="spacer"></span>
+    <button class="btn lang" data-lang-toggle type="button">EN</button>
     <button class="btn icon" data-mute-toggle type="button"></button>
   </header>
 
   <main>
     <div class="head">
-      <h1 class="title" style="font-size: clamp(30px, 7vw, 50px)">Os nossos ouriços</h1>
+      <h1 class="title" style="font-size: clamp(30px, 7vw, 50px)" data-i18n="c.title">Os nossos ouriços</h1>
       <p id="intro">Escolham o visual de cada um. Vão aparecer assim em todos os jogos.</p>
     </div>
 
     <div class="layout">
-      <section class="panel stage" aria-label="Pré-visualização">
+      <section class="panel stage" data-i18n-attr="aria-label:c.preview">
         <div class="duo">
           <button type="button" id="pick-0" aria-pressed="true"></button>
           <span class="heart" aria-hidden="true">❤️</span>
@@ -91,14 +92,15 @@
         </div>
         <div id="form"></div>
         <div class="row-actions">
-          <button class="btn" type="button" id="random">🎲 Surpresa</button>
-          <button class="btn primary big" type="button" id="done">Prontos! ▶</button>
+          <button class="btn" type="button" id="random" data-i18n="c.random">🎲 Surpresa</button>
+          <button class="btn primary big" type="button" id="done" data-i18n="c.done">Prontos! ▶</button>
         </div>
       </section>
     </div>
   </main>
 
   <script src="../assets/js/jam.js"></script>
+  <script src="../assets/js/i18n.js"></script>
   <script src="../assets/js/hedgehog.js"></script>
   <script>
     (function () {
@@ -108,17 +110,34 @@
       let cur = 0;
       const first = new URLSearchParams(location.search).has("primeiro");
       if (first) document.getElementById("back").hidden = true;
-      if (first) document.getElementById("intro").textContent = "Antes de começar: escolham o visual de cada ouriço. Vão aparecer assim em todos os jogos!";
+      const { t } = I18n;
+      I18n.add({
+        "c.title": { pt: "Os nossos ouriços", en: "Our hedgehogs" },
+        "c.intro": { pt: "Escolham o visual de cada um. Vão aparecer assim em todos os jogos.", en: "Pick each one's look. They'll appear like this in every game." },
+        "c.first": { pt: "Antes de começar: escolham o visual de cada ouriço. Vão aparecer assim em todos os jogos!", en: "Before you start: pick each hedgehog's look. They'll appear like this in every game!" },
+        "c.preview": { pt: "Pré-visualização", en: "Preview" },
+        "c.random": { pt: "🎲 Surpresa", en: "🎲 Surprise me" },
+        "c.done": { pt: "Prontos! ▶", en: "Ready! ▶" },
+        "c.name": { pt: "Nome", en: "Name" },
+        "c.fur": { pt: "Cor", en: "Colour" }, "c.head": { pt: "Na cabeça", en: "On the head" }, "c.glasses": { pt: "Óculos", en: "Glasses" },
+        "c.skirt": { pt: "Saia", en: "Skirt" }, "c.neck": { pt: "Ao pescoço", en: "Around the neck" },
+        "c.edit": { pt: "Editar {n}", en: "Edit {n}" }, "c.hh": { pt: "Ouriço {n}", en: "Hedgehog {n}" }, "c.color": { pt: "Cor {n}", en: "Colour {n}" },
+        "c.ready": { pt: "{a} e {b} estão prontos para Budapeste! 🇭🇺", en: "{a} and {b} are ready for Budapest! 🇭🇺" },
+      });
+      // English names for the option labels that hedgehog.js gives in Portuguese
+      const EN = { none: "None", bow: "Bow", beanie: "Beanie", flower: "Flower", crown: "Crown", scarf: "Scarf", bowtie: "Bow tie", skirt: "Skirt", dots: "Polka-dot skirt", sun: "Sunglasses", heart: "Hearts", round: "Round", natural: "Natural", caramel: "Caramel", choco: "Chocolate", grey: "Grey", pink: "Pink", lilac: "Lilac", blue: "Blue", mint: "Mint",
+        Vermelho: "Red", Rosa: "Pink", Branco: "White", Verde: "Green", Dourado: "Gold", Azul: "Blue", Roxo: "Purple", Preto: "Black" };
+      const tr = (v, n) => (I18n.lang === "en" ? EN[v] || EN[n] || n : n);
+      const setIntro = () => { document.getElementById("intro").textContent = t(first ? "c.first" : "c.intro"); };
+      setIntro();
 
       // field definitions: [key, label, type, options]
       const FIELDS = [
-        ["spines", "Picos", "color", H.PALETTE.spines],
-        ["skin", "Carinha", "color", H.PALETTE.skin],
-        ["eyes", "Olhos", "choice", H.OPTIONS.eyes],
-        ["head", "Na cabeça", "choice", H.OPTIONS.head, "headColor"],
-        ["glasses", "Óculos", "choice", H.OPTIONS.glasses],
-        ["skirt", "Saia", "choice", H.OPTIONS.skirt, "skirtColor"],
-        ["neck", "Ao pescoço", "choice", H.OPTIONS.neck, "neckColor"],
+        ["fur", "c.fur", "fur", H.PALETTE.fur],
+        ["head", "c.head", "choice", H.OPTIONS.head, "headColor"],
+        ["glasses", "c.glasses", "choice", H.OPTIONS.glasses],
+        ["skirt", "c.skirt", "choice", H.OPTIONS.skirt, "skirtColor"],
+        ["neck", "c.neck", "choice", H.OPTIONS.neck, "neckColor"],
       ];
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -127,10 +146,10 @@
           const b = document.getElementById("pick-" + i);
           b.innerHTML = H.svg(list[i], { flip: i === 1, pose: i === bounceIdx ? "happy" : "stand" });
           b.setAttribute("aria-pressed", String(i === cur));
-          b.setAttribute("aria-label", "Editar " + list[i].name);
+          b.setAttribute("aria-label", t("c.edit", { n: list[i].name }));
           document.getElementById("name-" + i).textContent = list[i].name || "…";
           const tab = document.getElementById("tab-" + i);
-          tab.textContent = (list[i].name || "Ouriço " + (i + 1));
+          tab.textContent = (list[i].name || t("c.hh", { n: i + 1 }));
           tab.setAttribute("aria-selected", String(i === cur));
           if (i === bounceIdx) { b.classList.remove("bounce"); void b.offsetWidth; b.classList.add("bounce"); }
         });
@@ -139,15 +158,17 @@
 
       function drawForm() {
         const c = list[cur];
-        let h = `<div class="field"><label for="name">Nome</label><input class="name-in" id="name" maxlength="14" autocomplete="off" value="${esc(c.name)}"></div>`;
+        let h = `<div class="field"><label for="name">${t("c.name")}</label><input class="name-in" id="name" maxlength="14" autocomplete="off" value="${esc(c.name)}"></div>`;
         for (const [key, label, type, opts, colorKey] of FIELDS) {
-          h += `<div class="field"><span class="lbl">${label}</span>`;
-          if (type === "color") {
+          h += `<div class="field"><span class="lbl">${t(label)}</span>`;
+          if (type === "fur") {
+            h += `<div class="swatches">${opts.map(([v, n, col]) => `<button type="button" class="sw" style="--c:${col}" data-k="${key}" data-v="${v}" aria-label="${tr(v, n)}" title="${tr(v, n)}" aria-pressed="${c[key] === v}"></button>`).join("")}</div>`;
+          } else if (type === "color") {
             h += `<div class="swatches">${opts.map(([v, n]) => `<button type="button" class="sw" style="--c:${v}" data-k="${key}" data-v="${v}" aria-label="${n}" title="${n}" aria-pressed="${c[key] === v}"></button>`).join("")}</div>`;
           } else {
-            h += `<div class="chips">${opts.map(([v, n]) => `<button type="button" class="chip" data-k="${key}" data-v="${v}" aria-pressed="${c[key] === v}">${n}</button>`).join("")}</div>`;
+            h += `<div class="chips">${opts.map(([v, n]) => `<button type="button" class="chip" data-k="${key}" data-v="${v}" aria-pressed="${c[key] === v}">${tr(v, n)}</button>`).join("")}</div>`;
             if (colorKey && c[key] !== "none") {
-              h += `<div class="swatches">${H.PALETTE.colors.map(([v, n]) => `<button type="button" class="sw" style="--c:${v}" data-k="${colorKey}" data-v="${v}" aria-label="Cor ${n}" title="${n}" aria-pressed="${c[colorKey] === v}"></button>`).join("")}</div>`;
+              h += `<div class="swatches">${H.PALETTE.colors.map(([v, n]) => `<button type="button" class="sw" style="--c:${v}" data-k="${colorKey}" data-v="${v}" aria-label="${t("c.color", { n: tr(v, n) })}" title="${tr(v, n)}" aria-pressed="${c[colorKey] === v}"></button>`).join("")}</div>`;
             }
           }
           h += `</div>`;
@@ -172,7 +193,7 @@
       document.getElementById("random").addEventListener("click", () => {
         const pick = (a) => a[Math.floor(Math.random() * a.length)][0];
         const c = list[cur];
-        c.spines = pick(H.PALETTE.spines); c.skin = pick(H.PALETTE.skin); c.eyes = pick(H.OPTIONS.eyes);
+        c.fur = pick(H.PALETTE.fur);
         c.head = pick(H.OPTIONS.head.slice(1)); c.headColor = pick(H.PALETTE.colors);
         c.glasses = Math.random() < 0.5 ? "none" : pick(H.OPTIONS.glasses.slice(1));
         c.skirt = Math.random() < 0.5 ? "none" : pick(H.OPTIONS.skirt.slice(1)); c.skirtColor = pick(H.PALETTE.colors);
@@ -185,11 +206,12 @@
         H.save(list);
         sfx.win(); fx.burst({ y: innerHeight * 0.3 });
         drawPreview(0); setTimeout(() => drawPreview(1), 180);
-        toast(`${list[0].name} e ${list[1].name} estão prontos para Budapeste! 🇭🇺`);
+        toast(t("c.ready", { a: list[0].name, b: list[1].name }));
         setTimeout(() => { document.body.classList.add("leaving"); location.href = "../"; }, 1300);
       });
 
       drawForm(); drawPreview();
+      document.addEventListener("langchange", () => { setIntro(); drawForm(); drawPreview(); });
     })();
   </script>
 </body>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Magyarul! · Ouriços em Budapeste</title>
+  <meta name="theme-color" content="#1a2450">
+  <link rel="icon" href="../assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <link rel="stylesheet" href="magyar.css">
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="btn icon" href="../" data-nav data-i18n-attr="aria-label:nav.back" aria-label="Voltar aos jogos">←</a>
+    <h1 data-i18n="m.title">Húngaro de Viagem</h1>
+    <span class="spacer"></span>
+    <button class="btn icon" id="home" type="button" data-i18n-attr="aria-label:m.menu" aria-label="Menu" hidden>☰</button>
+    <button class="btn lang" data-lang-toggle type="button">EN</button>
+    <button class="btn icon" data-mute-toggle type="button"></button>
+  </header>
+
+  <!-- ===== Learn ===== -->
+  <main id="learn" hidden>
+    <div class="chips" id="chips" role="toolbar"></div>
+    <div class="stage">
+      <div class="peek" id="peek" aria-hidden="true"></div>
+      <article class="lcard" id="lcard" aria-live="polite"></article>
+    </div>
+    <div class="lnav">
+      <button class="btn" id="prev" type="button" data-i18n-attr="aria-label:m.prev" aria-label="Anterior">◀</button>
+      <div class="count" id="count"></div>
+      <button class="btn" id="nextc" type="button" data-i18n-attr="aria-label:m.next" aria-label="Seguinte">▶</button>
+    </div>
+    <p class="swipe-hint" data-i18n="m.swipe">Desliza o cartão para mudar</p>
+    <details class="howto">
+      <summary data-i18n="m.howto">Como se lê o húngaro</summary>
+      <ul id="howto-list"></ul>
+    </details>
+    <button class="btn primary big go-play" id="learn-play" type="button" data-i18n="m.playnow">Jogar agora 🎯</button>
+  </main>
+
+  <!-- ===== Play ===== -->
+  <main id="game" hidden>
+    <div class="top">
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <div class="streak" id="streak" aria-live="polite"></div>
+    </div>
+    <div class="hosts" aria-hidden="true"><div id="host-0"></div><span class="bubble" id="bubble"></span><div id="host-1"></div></div>
+    <section class="card" id="qcard" aria-live="polite"></section>
+  </main>
+
+  <!-- ===== Intro ===== -->
+  <section class="panel overlay" id="intro">
+    <img class="banner" src="../assets/art/fireworks.webp" alt="" width="1000" height="1320">
+    <div class="kicker"><span class="ribbon"><i></i><i></i><i></i></span> Magyarul! <span class="ribbon"><i></i><i></i><i></i></span></div>
+    <h1 data-i18n="m.title">Húngaro de Viagem</h1>
+    <p data-i18n="m.intro">Obrigada, de nada, Feliz Ano Novo e um lángos, por favor: as frases que vão mesmo usar em Budapeste.</p>
+    <p class="muted" id="best-line"></p>
+    <div class="modes">
+      <button class="btn gold big" id="go-learn" type="button"><span data-i18n="m.learn">Aprender 📖</span><small data-i18n="m.learn.sub">cartões com som</small></button>
+      <button class="btn primary big" id="go-play" type="button"><span data-i18n="m.play">Jogar 🎯</span><small data-i18n="m.play.sub">10 perguntas</small></button>
+    </div>
+  </section>
+
+  <!-- ===== End ===== -->
+  <section class="panel overlay" id="end" hidden>
+    <div id="end-art"></div>
+    <h2 id="end-h"></h2>
+    <p id="end-text"></p>
+    <ul class="review" id="review"></ul>
+    <div class="actions">
+      <button class="btn primary big" id="again" type="button" data-i18n="common.again">↻ Outra vez</button>
+      <button class="btn gold big" id="end-learn" type="button" data-i18n="m.learn">Aprender 📖</button>
+      <a class="btn big" href="../" data-nav data-i18n="common.other">Outros jogos</a>
+    </div>
+  </section>
+
+  <script src="../assets/js/jam.js"></script>
+  <script src="../assets/js/i18n.js"></script>
+  <script src="../assets/js/hedgehog.js"></script>
+  <script src="phrases.js"></script>
+  <script src="magyar.js"></script>
+</body>
+</html>

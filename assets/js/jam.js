@@ -252,7 +252,8 @@
   const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
   function updateMuteButton(btn) {
     btn.innerHTML = muted ? ICON_OFF : ICON_ON;
-    btn.setAttribute("aria-label", muted ? "Ligar o som" : "Desligar o som");
+    const t = window.I18n ? window.I18n.t : (k) => (k === "sound.on" ? "Ligar o som" : "Desligar o som");
+    btn.setAttribute("aria-label", t(muted ? "sound.on" : "sound.off"));
     btn.setAttribute("aria-pressed", String(muted));
   }
 
@@ -277,6 +278,7 @@
     });
     wireLinks();
   });
+  document.addEventListener("langchange", () => document.querySelectorAll("[data-mute-toggle]").forEach(updateMuteButton));
   // Restore the page if it comes back from the back/forward cache mid-fade.
   addEventListener("pageshow", () => document.body && document.body.classList.remove("leaving"));
   // Browsers only allow audio after a user gesture: warm up on the first one.
