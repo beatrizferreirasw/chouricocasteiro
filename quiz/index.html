@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quiz de Budapeste · Ouriços em Budapeste</title>
+  <meta name="theme-color" content="#1a2450">
+  <link rel="icon" href="../assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <style>
+    .topbar h1 { font-size: 22px; }
+    main { position: relative; z-index: 1; width: min(640px, 100%); margin: 0 auto; padding: 0 14px calc(24px + var(--safe-bottom)); }
+    .top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .progress { flex: 1; display: flex; gap: 4px; }
+    .progress i { flex: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .14); }
+    .progress i.ok { background: var(--green); } .progress i.ko { background: var(--paprika); } .progress i.now { background: var(--gold); }
+    .score { font: 800 22px/1 var(--font-display); color: var(--gold); min-width: 64px; text-align: right; }
+
+    .hosts { display: flex; justify-content: space-between; align-items: flex-end; height: 92px; margin: 0 -6px -18px; position: relative; z-index: 2; pointer-events: none; }
+    .hosts div { width: 128px; }
+    .hosts svg { width: 100%; height: auto; display: block; }
+    .hosts div.hop { animation: hop .5s ease; }
+    @keyframes hop { 40% { transform: translateY(-16px); } }
+    .hosts .hint { align-self: center; font: 800 14px var(--font-body); color: var(--muted); }
+
+    .card { position: relative; padding: 26px 18px 18px; background: #fff8ea; color: var(--ink); border-radius: 22px; box-shadow: 0 6px 0 #c9b99a, var(--shadow); }
+    .card .n { font: 800 12px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: #8a6a4a; }
+    .card h2 { margin: 6px 0 14px; font: 800 clamp(22px, 5.5vw, 28px)/1.15 var(--font-display); }
+    .timer { height: 10px; border-radius: 99px; background: #eadcc0; overflow: hidden; margin-bottom: 14px; }
+    .timer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #2a9d5c, #7ddc9b); border-radius: 99px; }
+    .timer i.low { background: linear-gradient(90deg, #d7263d, #ff8f9c); }
+    .opts { display: grid; gap: 10px; }
+    .opt {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 14px; text-align: left;
+      border-radius: 16px; border: 3px solid #e4d3b0; background: #fff; color: var(--ink); cursor: pointer;
+      font: 800 17px/1.2 var(--font-body); box-shadow: 0 4px 0 #e4d3b0; touch-action: manipulation; transition: transform .1s;
+    }
+    .opt:active { transform: translateY(3px); box-shadow: 0 1px 0 #e4d3b0; }
+    .opt .l { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 14px; }
+    .opt.right { background: #c9f2d6; border-color: #2a9d5c; box-shadow: 0 4px 0 #2a9d5c; }
+    .opt.wrong { background: #ffd0d6; border-color: #d7263d; box-shadow: 0 4px 0 #d7263d; animation: shake .35s ease; }
+    @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .opt[disabled] { cursor: default; }
+    .opt[disabled]:not(.right):not(.wrong) { opacity: .55; }
+    .fact { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: #f3e4c6; font-weight: 700; line-height: 1.45; animation: pop .3s ease both; }
+    .fact b { display: block; font: 800 18px var(--font-display); margin-bottom: 2px; }
+    .next { margin-top: 14px; width: 100%; }
+    @media (min-width: 640px) { .opts { grid-template-columns: 1fr 1fr; } }
+    .overlay .duo svg { width: 116px; }
+  </style>
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="btn icon" href="../" data-nav aria-label="Voltar aos jogos">←</a>
+    <h1>Quiz de Budapeste</h1>
+    <span class="spacer"></span>
+    <button class="btn icon" data-mute-toggle type="button"></button>
+  </header>
+
+  <main id="game" hidden>
+    <div class="top">
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <div class="score" id="score" aria-live="polite">0 pts</div>
+    </div>
+    <div class="hosts" aria-hidden="true"><div id="host-0"></div><span class="hint" id="hint"></span><div id="host-1"></div></div>
+    <section class="card" aria-live="polite">
+      <div class="n" id="num"></div>
+      <h2 id="question"></h2>
+      <div class="timer" aria-hidden="true"><i id="timer"></i></div>
+      <div class="opts" id="opts"></div>
+      <div id="after"></div>
+    </section>
+  </main>
+
+  <section class="panel overlay" id="intro">
+    <div class="duo" id="intro-duo"></div>
+    <h1>Quiz de Budapeste</h1>
+    <p>10 perguntas sobre a cidade, a comida e as tradições do Ano Novo húngaro. 20 segundos por pergunta: quanto mais depressa, mais pontos.</p>
+    <p class="muted" id="best-line"></p>
+    <button class="btn primary big" id="start" type="button">Começar 🧠</button>
+  </section>
+
+  <section class="panel overlay" id="end" hidden>
+    <div class="duo" id="end-duo"></div>
+    <h2 id="end-h"></h2>
+    <p id="end-text"></p>
+    <div class="actions">
+      <button class="btn primary big" id="again" type="button">↻ Outra ronda</button>
+      <a class="btn big" href="../" data-nav>Outros jogos</a>
+    </div>
+  </section>
+
+  <script src="../assets/js/jam.js"></script>
+  <script src="../assets/js/hedgehog.js"></script>
+  <script src="questions.js"></script>
+  <script>
+    (function () {
+      const { sfx, fx, store } = Jam;
+      const $ = (id) => document.getElementById(id);
+      const pair = Hedgehog.load();
+      const ROUNDS = 10, TIME = 20;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+      let qs = [], i = 0, right = 0, points = 0, results = [], tLeft = 0, raf = 0, last = 0, answered = false;
+
+      function hosts(pose0, pose1) {
+        $("host-0").innerHTML = Hedgehog.svg(pair[0], { pose: pose0, label: false });
+        $("host-1").innerHTML = Hedgehog.svg(pair[1], { pose: pose1 || pose0, flip: true, label: false });
+      }
+      function hop() { ["host-0", "host-1"].forEach((id) => { const e = $(id); e.classList.remove("hop"); void e.offsetWidth; e.classList.add("hop"); }); }
+
+      function start() {
+        sfx.unlock(); sfx.click();
+        // avoid repeating the last round's questions when possible
+        const seen = store.get("quiz-seen", []);
+        const fresh = QUIZ.filter((q) => !seen.includes(q.q));
+        const pool = fresh.length >= ROUNDS ? fresh : QUIZ;
+        qs = shuffle(pool).slice(0, ROUNDS);
+        store.set("quiz-seen", fresh.length >= ROUNDS ? seen.concat(qs.map((q) => q.q)) : qs.map((q) => q.q));
+        i = 0; right = 0; points = 0; results = [];
+        $("intro").hidden = true; $("end").hidden = true; $("game").hidden = false;
+        show();
+      }
+
+      function show() {
+        answered = false;
+        const q = qs[i];
+        hosts("stand");
+        $("hint").textContent = "";
+        $("num").textContent = `Pergunta ${i + 1} de ${ROUNDS}`;
+        $("question").textContent = q.q;
+        const opts = shuffle(q.a.map((text, k) => ({ text, ok: k === 0 })));
+        $("opts").innerHTML = opts.map((o, k) => `<button class="opt" type="button" data-ok="${o.ok}"><span class="l">${"ABCD"[k]}</span><span>${esc(o.text)}</span></button>`).join("");
+        $("after").innerHTML = "";
+        $("progress").innerHTML = Array.from({ length: ROUNDS }, (_, k) => `<i class="${results[k] === true ? "ok" : results[k] === false ? "ko" : k === i ? "now" : ""}"></i>`).join("");
+        tLeft = TIME; last = performance.now();
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.1, (now - last) / 1000); last = now;
+        if (!answered && !document.hidden) {
+          tLeft -= dt;
+          const bar = $("timer"); bar.style.width = Math.max(0, tLeft / TIME) * 100 + "%"; bar.classList.toggle("low", tLeft < 5);
+          if (tLeft <= 0) { answer(null); return; }
+        }
+        raf = requestAnimationFrame(tick);
+      }
+
+      function answer(btn) {
+        if (answered) return;
+        answered = true; cancelAnimationFrame(raf);
+        const ok = !!btn && btn.dataset.ok === "true";
+        document.querySelectorAll(".opt").forEach((b) => { b.disabled = true; if (b.dataset.ok === "true") b.classList.add("right"); });
+        if (btn && !ok) btn.classList.add("wrong");
+        results[i] = ok;
+        if (ok) {
+          right++;
+          const gain = 100 + Math.round(Math.max(0, tLeft) / TIME * 100);
+          points += gain;
+          sfx.good(); hosts("happy"); hop();
+          $("hint").textContent = `+${gain}`;
+        } else {
+          sfx.bad(); hosts("sad");
+          $("hint").textContent = btn ? "" : "Tempo!";
+        }
+        $("score").textContent = `${points} pts`;
+        const title = ok ? ["Certo!", "Isso mesmo!", "Muito bem!", "Szuper!"][Math.floor(Math.random() * 4)] : btn ? "Ups!" : "Acabou o tempo!";
+        $("after").innerHTML = `<p class="fact"><b>${title}</b>${esc(qs[i].fact)}</p>
+          <button class="btn primary big next" type="button" id="next">${i + 1 < ROUNDS ? "Próxima ▶" : "Ver resultado 🏁"}</button>`;
+        $("next").addEventListener("click", next);
+        $("next").focus({ preventScroll: true });
+        $("after").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function next() {
+        sfx.click();
+        i++;
+        if (i < ROUNDS) { show(); scrollTo({ top: 0, behavior: "smooth" }); } else finish();
+      }
+
+      function finish() {
+        const prev = store.get("quiz-best", null);
+        const record = prev == null || right > prev;
+        if (record) store.set("quiz-best", right);
+        const good = right >= 7;
+        $("end-duo").innerHTML = Hedgehog.svg(pair[0], { pose: good ? "happy" : right >= 4 ? "stand" : "sad", label: false }) + Hedgehog.svg(pair[1], { pose: good ? "happy" : right >= 4 ? "stand" : "sad", flip: true, label: false });
+        $("end-h").textContent = right === 10 ? "Guias oficiais de Budapeste! 🏆" : good ? "Quase húngaros! 🇭🇺" : right >= 4 ? "Nada mal! 🙂" : "Precisam de mais uma viagem 😅";
+        $("end-text").textContent = `${right} de ${ROUNDS} certas · ${points} pontos.` + (record ? " Novo recorde!" : "");
+        $("end").hidden = false;
+        if (good) { sfx.fanfare(); fx.burst({ y: innerHeight * 0.3 }); } else sfx.win();
+      }
+
+      $("opts").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b) answer(b); });
+      addEventListener("keydown", (e) => {
+        if ($("game").hidden || answered) { if (answered && e.key === "Enter" && $("next")) { e.preventDefault(); next(); } return; }
+        const k = "1234abcd".indexOf(e.key.toLowerCase());
+        if (k >= 0) { const b = document.querySelectorAll(".opt")[k % 4]; if (b) answer(b); }
+      });
+      $("start").addEventListener("click", start);
+      $("again").addEventListener("click", start);
+
+      $("intro-duo").innerHTML = Hedgehog.svg(pair[0], { label: false }) + Hedgehog.svg(pair[1], { flip: true, label: false });
+      const best = store.get("quiz-best", null);
+      $("best-line").textContent = best != null ? `Recorde: ${best}/10 certas` : "";
+    })();
+  </script>
+</body>
+</html>

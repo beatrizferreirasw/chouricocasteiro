@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Corrida para o Barco · Ouriços em Budapeste</title>
+  <meta name="theme-color" content="#0b1230">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="../assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <link rel="stylesheet" href="race.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="Corrida pelas ruas de Budapeste"></canvas>
+
+  <header class="topbar">
+    <a class="btn icon" href="../" data-nav aria-label="Voltar aos jogos">←</a>
+    <span class="spacer"></span>
+    <button class="btn icon" id="pause-btn" type="button" aria-label="Pausa" hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <button class="btn icon" data-mute-toggle type="button"></button>
+  </header>
+
+  <div class="hud" id="hud" hidden>
+    <div class="clock" id="clock" aria-live="off">23:42</div>
+    <div class="track" aria-hidden="true">
+      <span class="t-start">✈️</span>
+      <div class="bar"><i id="fill"></i><span class="me" id="me"></span></div>
+      <span class="t-end">🛥️</span>
+    </div>
+    <div class="hud-row"><span class="where" id="where">Aeroporto</span><span class="cakes"><span aria-hidden="true">🥐</span> <b id="cakes">0</b></span></div>
+  </div>
+
+  <div class="banner" id="banner" aria-live="polite"></div>
+  <div class="count" id="count" aria-live="assertive"></div>
+
+  <div class="pad" id="pad" hidden>
+    <button type="button" id="btn-roll" aria-label="Rebolar">⟳<small>Rebolar</small></button>
+    <button type="button" id="btn-jump" aria-label="Saltar">⤒<small>Saltar</small></button>
+  </div>
+
+  <section class="panel overlay" id="start">
+    <div class="duo" id="start-duo"></div>
+    <h1>Corrida para o Barco</h1>
+    <p id="story">Acabaram de aterrar em Budapeste e são 23:42 de 31 de dezembro. O barco no Danúbio sai à meia-noite em ponto, para verem o fogo de artifício. Corram!</p>
+    <ul class="howto">
+      <li><span class="k"><kbd>Espaço</kbd><kbd>↑</kbd></span><span>saltar (duas vezes = salto duplo)</span></li>
+      <li><span class="k"><kbd>↓</kbd></span><span>rebolar como uma bola de picos</span></li>
+      <li><span class="k">🥐</span><span>apanhem kürtőskalács pelo caminho</span></li>
+      <li><span class="k">🎫</span><span>bilhete de elétrico = boleia no elétrico 2</span></li>
+    </ul>
+    <p class="touch-tip">No telemóvel: toquem no ecrã para saltar e deslizem para baixo para rebolar (ou usem os botões).</p>
+    <p class="muted" id="best-line"></p>
+    <button class="btn primary big" id="start-btn" type="button">▶ Correr!</button>
+  </section>
+
+  <section class="panel overlay" id="paused" hidden>
+    <h2>Pausa</h2>
+    <p>O relógio também parou. Respirem fundo.</p>
+    <div class="actions">
+      <button class="btn primary big" id="resume-btn" type="button">▶ Continuar</button>
+      <a class="btn big" href="../" data-nav>Sair</a>
+    </div>
+  </section>
+
+  <section class="panel overlay end" id="end" hidden>
+    <div class="duo" id="end-duo"></div>
+    <h2 id="end-h"></h2>
+    <p id="end-text"></p>
+    <div class="actions">
+      <button class="btn primary big" id="again-btn" type="button">↻ Correr outra vez</button>
+      <a class="btn big" href="../" data-nav>Outros jogos</a>
+    </div>
+  </section>
+
+  <script src="../assets/js/jam.js"></script>
+  <script src="../assets/js/hedgehog.js"></script>
+  <script src="race.js"></script>
+</body>
+</html>

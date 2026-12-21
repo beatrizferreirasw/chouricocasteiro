@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ouriços em Budapeste · Game Jam</title>
+  <meta name="description" content="Um conjunto de jogos com tema Budapeste, protagonizado por dois ouriços cacheiros.">
+  <meta name="theme-color" content="#1a2450">
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/art/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <style>
+    .hero { position: relative; z-index: 1; text-align: center; padding: calc(14px + var(--safe-top)) 16px 0; }
+    .hero-actions { position: absolute; top: calc(12px + var(--safe-top)); right: clamp(12px, 4vw, 28px); display: flex; gap: 8px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 54px 0 10px; font: 800 13px/1 var(--font-body); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+    .hero .title { max-width: 900px; margin: 0 auto; }
+    .hero .sub { margin: 12px auto 0; max-width: 560px; color: var(--muted); font-size: clamp(15px, 2.4vw, 18px); line-height: 1.45; }
+
+    /* skyline stage with the two hedgehogs */
+    .scene { position: relative; width: min(760px, 100%); margin: 14px auto 0; aspect-ratio: 760 / 300; }
+    .scene .sky-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .scene .pair { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; align-items: flex-end; width: 46%; }
+    .scene .pair div { flex: 1; animation: idle 2.4s ease-in-out infinite; }
+    .scene .pair div:last-child { animation-delay: -1.2s; }
+    .scene .pair svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .35)); }
+    @keyframes idle { 50% { transform: translateY(-5px); } }
+    .edit { margin-top: 6px; }
+
+    main { position: relative; z-index: 1; width: min(1080px, 100%); margin: 0 auto; padding: 26px 14px calc(40px + var(--safe-bottom)); }
+    .section-title { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font: 800 26px/1 var(--font-display); }
+    .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      position: relative; display: flex; flex-direction: column; height: 100%; padding: 18px 18px 16px;
+      border-radius: 22px; text-decoration: none; color: inherit; overflow: hidden;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, #1d2858), #141c40 70%);
+      border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 45%, #000), var(--shadow);
+      transition: transform .15s ease, box-shadow .15s ease;
+      animation: rise .5s ease backwards; animation-delay: calc(var(--i) * 70ms);
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+    a.card:hover { transform: translateY(-3px) rotate(-.4deg); }
+    a.card:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 45%, #000), var(--shadow); }
+    .card .num { position: absolute; top: 14px; right: 16px; font: 800 13px/1 var(--font-body); letter-spacing: .12em; color: color-mix(in srgb, var(--accent) 70%, #fff); }
+    .card .ico { font-size: 46px; line-height: 1; margin-bottom: 10px; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .25)); }
+    .card h3 { margin: 0 0 6px; font: 800 26px/1.05 var(--font-display); color: #fff; }
+    .card p { margin: 0 0 14px; color: #d3dcf0; line-height: 1.45; flex: 1; }
+    .card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .card .tags span { padding: 5px 10px; border-radius: 99px; font: 800 12px/1 var(--font-body); background: rgba(255, 255, 255, .1); color: var(--cream); }
+    .card .go { align-self: flex-start; padding: 10px 16px; border-radius: 12px; font-weight: 800; background: var(--accent); color: #1a1208; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+    .card .best { position: absolute; bottom: 20px; right: 16px; font: 800 13px var(--font-body); color: var(--gold); }
+    .grid li.wide { grid-column: 1 / -1; }
+    @media (min-width: 700px) {
+      .card.featured { flex-direction: row; align-items: center; gap: 26px; padding: 26px 30px; }
+      .card.featured .ico { font-size: 84px; margin: 0; }
+      .card.featured h3 { font-size: 38px; }
+      .card.featured .body { flex: 1; }
+    }
+    .card.locked { opacity: .7; border-style: dashed; box-shadow: none; }
+    .card.locked .go { background: rgba(255, 255, 255, .12); color: var(--cream); }
+
+    .foot { position: relative; z-index: 1; text-align: center; color: var(--muted); padding: 0 16px calc(28px + var(--safe-bottom)); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero-actions"><button class="btn icon" data-mute-toggle type="button"></button></div>
+    <p class="eyebrow"><span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span> Budapest Game Jam <span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span></p>
+    <h1 class="title">Ouriços em Budapeste</h1>
+    <p class="sub" id="sub">Dois ouriços cacheiros, uma cidade com duas margens, lángos a estalar e fogo de artifício sobre o Danúbio.</p>
+
+    <div class="scene" aria-hidden="true">
+      <svg class="sky-svg" viewBox="0 0 760 300" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5f93"/><stop offset="1" stop-color="#132a52"/></linearGradient>
+          <linearGradient id="parl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd978"/><stop offset="1" stop-color="#c9952b"/></linearGradient>
+        </defs>
+        <!-- fireworks -->
+        <g class="fw" opacity=".9">
+          <g stroke="#ff7eb6" stroke-width="3" stroke-linecap="round"><path d="M150 50 v-18 M150 50 v18 M150 50 h-18 M150 50 h18 M150 50 l-13 -13 M150 50 l13 13 M150 50 l-13 13 M150 50 l13 -13"/></g>
+          <g stroke="#f2c14e" stroke-width="3" stroke-linecap="round"><path d="M600 40 v-22 M600 40 v22 M600 40 h-22 M600 40 h22 M600 40 l-16 -16 M600 40 l16 16 M600 40 l-16 16 M600 40 l16 -16"/></g>
+          <g stroke="#7ad3ff" stroke-width="2.5" stroke-linecap="round"><path d="M470 70 v-12 M470 70 v12 M470 70 h-12 M470 70 h12 M470 70 l-9 -9 M470 70 l9 9 M470 70 l-9 9 M470 70 l9 -9"/></g>
+        </g>
+        <!-- Parliament silhouette -->
+        <g fill="url(#parl)" opacity=".95">
+          <rect x="190" y="170" width="380" height="60"/>
+          <path d="M340 170 q40 -70 80 0z"/><rect x="376" y="86" width="8" height="30"/><path d="M380 70 l6 18 h-12z"/>
+          <g>
+            <rect x="200" y="140" width="14" height="30"/><path d="M200 140 l7 -18 l7 18z"/>
+            <rect x="546" y="140" width="14" height="30"/><path d="M546 140 l7 -18 l7 18z"/>
+            <rect x="300" y="146" width="10" height="24"/><path d="M300 146 l5 -14 l5 14z"/>
+            <rect x="450" y="146" width="10" height="24"/><path d="M450 146 l5 -14 l5 14z"/>
+            <rect x="250" y="150" width="8" height="20"/><path d="M250 150 l4 -12 l4 12z"/>
+            <rect x="502" y="150" width="8" height="20"/><path d="M502 150 l4 -12 l4 12z"/>
+          </g>
+          <g fill="#2a1d0a" opacity=".35"><rect x="210" y="190" width="350" height="4"/><rect x="210" y="205" width="350" height="4"/></g>
+        </g>
+        <!-- river and quay -->
+        <rect x="0" y="228" width="760" height="72" fill="url(#river)"/>
+        <g stroke="#ffd978" stroke-width="3" opacity=".45" stroke-linecap="round"><path d="M220 246 h40 M300 258 h60 M420 248 h50 M500 262 h40 M260 272 h30"/></g>
+      </svg>
+      <div class="pair" id="pair"><div></div><div></div></div>
+    </div>
+    <a class="btn gold edit" href="personalizar/" data-nav>✏️ Personalizar ouriços</a>
+  </header>
+
+  <main>
+    <h2 class="section-title">Jogos <span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span></h2>
+    <ul class="grid" id="grid" role="list"></ul>
+  </main>
+  <footer class="foot">Feito com ❤️ (e muita páprica) · Boldog új évet! 🎆</footer>
+
+  <script src="assets/js/jam.js"></script>
+  <script src="assets/js/hedgehog.js"></script>
+  <script>
+    (function () {
+      // First visit: customize the hedgehogs before anything else.
+      if (!Hedgehog.customized()) { location.replace("personalizar/?primeiro"); return; }
+
+      const [a, b] = Hedgehog.load();
+      const pair = document.getElementById("pair").children;
+      pair[0].innerHTML = Hedgehog.svg(a, { label: false });
+      pair[1].innerHTML = Hedgehog.svg(b, { flip: true, label: false });
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      document.getElementById("sub").textContent = `${a.name} e ${b.name}, uma cidade com duas margens, lángos a estalar e fogo de artifício sobre o Danúbio.`;
+
+      // The jam's entries. To add a game: make a folder with an index.html and list it here.
+      const GAMES = [
+        { href: "corrida/", ico: "🛥️", title: "Corrida para o Barco", accent: "#f2c14e", featured: true, best: "race-best", bestFmt: (v) => `🏆 ${v} kürtős`,
+          text: "Aterraram em Budapeste às 23:42 da passagem de ano. Atravessem a cidade a correr, do aeroporto até ao barco no Danúbio, antes do fogo de artifício da meia-noite!",
+          tags: ["Corrida", "Ano Novo", "Saltar e rebolar"] },
+        { href: "langos/", ico: "🫓", title: "Banca de Lángos", accent: "#ff9f43", best: "langos-best", bestFmt: (v) => `🏆 ${v} Ft`,
+          text: "O mercado de Natal abriu. Fritem a massa no ponto, ponham os toppings pela ordem certa e sirvam antes que os clientes percam a paciência.",
+          tags: ["Cozinhar", "Rapidez"] },
+        { href: "quiz/", ico: "🧠", title: "Quiz de Budapeste", accent: "#7ad3ff", best: "quiz-best", bestFmt: (v) => `🏆 ${v}/10`,
+          text: "Buda ou Peste? Que carne não se come no Ano Novo? O que é um kürtőskalács? 10 perguntas, 20 segundos cada.",
+          tags: ["Trivia", "Curiosidades"] },
+        { ico: "🛁", title: "Banhos Széchenyi", accent: "#2a9d5c", locked: true,
+          text: "Em breve: relaxar nas termas a apanhar bolhas sem deixar a água arrefecer.", tags: ["Em breve"] },
+      ];
+
+      document.getElementById("grid").innerHTML = GAMES.map((g, i) => {
+        const best = g.best ? Jam.store.get(g.best, null) : null;
+        const inner = `<span class="num">#${String(i + 1).padStart(2, "0")}</span>
+          <div class="ico" aria-hidden="true">${g.ico}</div>
+          <div class="body">
+            <h3>${esc(g.title)}</h3>
+            <p>${esc(g.text)}</p>
+            <div class="tags">${g.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+            <span class="go">${g.locked ? "🔒 Em breve" : "Jogar ▶"}</span>
+          </div>
+          ${best != null ? `<span class="best">${esc(g.bestFmt(best))}</span>` : ""}`;
+        const cls = `card${g.featured ? " featured" : ""}${g.locked ? " locked" : ""}`;
+        const style = `--accent:${g.accent};--i:${i}`;
+        return `<li${g.featured ? ' class="wide"' : ""}>${
+          g.locked ? `<div class="${cls}" style="${style}" aria-disabled="true">${inner}</div>`
+                   : `<a class="${cls}" style="${style}" href="${g.href}" data-nav>${inner}</a>`}</li>`;
+      }).join("");
+      Jam.wireLinks(document.getElementById("grid"));
+    })();
+  </script>
+</body>
+</html>

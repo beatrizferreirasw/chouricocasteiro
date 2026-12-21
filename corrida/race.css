@@ -1,0 +1,77 @@
+/* Corrida para o Barco — full-screen canvas runner */
+html, body { height: 100%; }
+body { overflow: hidden; position: fixed; inset: 0; background: #0b1230; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; pointer-events: none; }
+.topbar > * { pointer-events: auto; }
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
+  top: calc(8px + var(--safe-top)); width: min(440px, calc(100% - 140px));
+  pointer-events: none; text-align: center; text-shadow: 0 2px 4px rgba(0, 0, 0, .6);
+}
+.clock {
+  display: inline-block; padding: 2px 14px; border-radius: 14px;
+  font: 800 30px/1.15 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: .03em;
+  background: rgba(11, 18, 48, .65); border: 2px solid rgba(242, 193, 78, .6); color: var(--gold);
+}
+.clock.hurry { color: #ff6b7d; border-color: #ff6b7d; animation: tick 1s steps(1) infinite; }
+.clock.bump { animation: bump .5s ease; }
+@keyframes tick { 50% { opacity: .55; } }
+@keyframes bump { 30% { transform: scale(1.25); color: #ff6b7d; } }
+.track { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 18px; }
+.bar { position: relative; flex: 1; height: 10px; border-radius: 99px; background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25); }
+.bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ce2939, #fff, #477050); }
+.bar .me { position: absolute; top: 50%; left: 0; width: 26px; height: 18px; margin: -9px 0 0 -13px; }
+.bar .me svg { width: 100%; height: 100%; display: block; }
+.hud-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-weight: 800; font-size: 14px; }
+.where { color: var(--cream); }
+.cakes b { font: 800 20px/1 var(--font-display); color: var(--gold); }
+
+.banner {
+  position: fixed; z-index: 22; left: 50%; top: 28%; transform: translate(-50%, -50%) scale(.8); opacity: 0;
+  padding: 10px 20px; border-radius: 16px; pointer-events: none; white-space: nowrap;
+  font: 800 clamp(22px, 5.5vw, 34px)/1.1 var(--font-display); color: #fff; text-align: center;
+  background: rgba(11, 18, 48, .7); border: 2px solid rgba(255, 255, 255, .2);
+  transition: .35s ease;
+}
+.banner small { display: block; font: 700 14px/1.3 var(--font-body); color: var(--gold); }
+.banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+.count {
+  position: fixed; z-index: 25; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font: 800 clamp(90px, 26vw, 220px)/1 var(--font-display); color: #fff;
+  text-shadow: 0 0 30px rgba(242, 193, 78, .9), 0 6px 0 rgba(0, 0, 0, .35);
+}
+.count.go { animation: countpop .55s ease-out both; }
+.count.small { font-size: clamp(44px, 12vw, 110px); text-align: center; line-height: 1.05; }
+@keyframes countpop { from { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- touch pad ---------- */
+.pad {
+  position: fixed; z-index: 21; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: space-between; gap: 14px;
+  padding: 0 calc(14px + env(safe-area-inset-right)) calc(16px + var(--safe-bottom)) calc(14px + env(safe-area-inset-left));
+  pointer-events: none;
+}
+.pad button {
+  pointer-events: auto; width: 96px; height: 96px; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .35); background: rgba(11, 18, 48, .55); color: #fff;
+  font: 800 38px/1 var(--font-display); display: grid; place-content: center; gap: 2px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .4); touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.pad button small { font: 800 12px/1 var(--font-body); letter-spacing: .05em; }
+.pad button.on { transform: translateY(3px); background: rgba(242, 193, 78, .45); box-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+#btn-jump { width: 112px; height: 112px; }
+
+/* ---------- panels ---------- */
+.overlay .duo svg { width: 118px; }
+.howto { list-style: none; margin: 0 auto 6px; padding: 0; display: grid; gap: 8px; text-align: left; max-width: 360px; }
+.howto li { display: flex; align-items: center; gap: 10px; color: var(--cream); font-size: 15px; }
+.howto .k { display: inline-flex; gap: 4px; min-width: 92px; justify-content: flex-end; font-size: 20px; }
+kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 8px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .3); border-bottom-width: 3px; font: 800 13px/1 var(--font-body); color: #fff; }
+.touch-tip { font-size: 14px; color: var(--muted) !important; }
+@media (hover: none) and (pointer: coarse) { .howto kbd { display: none; } .howto .k:has(kbd)::before { content: "👆"; } }
+.overlay.end { top: auto; bottom: calc(14px + var(--safe-bottom)); transform: translateX(-50%); background: linear-gradient(180deg, rgba(36, 50, 104, .88), rgba(17, 25, 56, .92)); }
+@media (max-height: 560px) { .overlay { padding: 14px 18px; } .overlay .duo { display: none; } .howto { gap: 4px; } .pad button { width: 78px; height: 78px; } #btn-jump { width: 88px; height: 88px; } }

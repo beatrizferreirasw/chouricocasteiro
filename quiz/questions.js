@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Quiz de Budapeste — question bank.
+   Each game picks 10 at random. The first option listed is the right one
+   (the game shuffles them). `fact` is shown after answering.
+   ========================================================================== */
+window.QUIZ = [
+  { q: "Budapeste nasceu em 1873 da união de que cidades?", a: ["Buda, Óbuda e Peste", "Só Buda e Peste", "Buda, Peste e Esztergom", "Peste e Szentendre"], fact: "Foi em 1873 que Buda e Óbuda, na margem oeste, se juntaram a Peste, na margem leste." },
+  { q: "Que rio atravessa Budapeste?", a: ["Danúbio", "Tisza", "Reno", "Vístula"], fact: "O Danúbio separa Buda (colinas) de Peste (planície) e desagua no Mar Negro." },
+  { q: "Qual foi a primeira ponte permanente sobre o Danúbio em Budapeste?", a: ["Ponte das Correntes", "Ponte Margarida", "Ponte da Liberdade", "Ponte Isabel"], fact: "A Széchenyi Lánchíd abriu em 1849 e é guardada por quatro leões de pedra." },
+  { q: "O que é um lángos?", a: ["Massa frita, normalmente com natas ácidas e queijo", "Uma sopa de páprica", "Um bolo em espiral", "Uma salsicha picante"], fact: "É street food clássica: massa frita, alho, tejföl (natas ácidas) e queijo ralado." },
+  { q: "O que é o kürtőskalács?", a: ["Um bolo em espiral, assado num rolo e coberto de açúcar", "Um vinho quente", "Um licor de ameixa", "Um tipo de pão de centeio"], fact: "Chamam-lhe “chimney cake” porque sai do rolo oco e a fumegar, como uma chaminé." },
+  { q: "Qual é a moeda da Hungria?", a: ["Forint", "Euro", "Coroa", "Zloty"], fact: "O forint (HUF) existe desde 1946. A Hungria é da União Europeia mas não usa o euro." },
+  { q: "Como se diz “obrigado” em húngaro?", a: ["Köszönöm", "Szia", "Egészségedre", "Jó napot"], fact: "Köszönöm (kö-sö-nöm). “Szia” é olá/adeus e “Egészségedre” é saúde, num brinde." },
+  { q: "O que quer dizer “Boldog új évet!”?", a: ["Feliz Ano Novo!", "Bom apetite!", "Feliz Natal!", "Boa viagem!"], fact: "Por isso se vê “BÚÉK” em todo o lado a 31 de dezembro: são as iniciais." },
+  { q: "Em que margem do Danúbio fica o Parlamento?", a: ["Peste", "Buda", "Na Ilha Margarida", "Em Óbuda"], fact: "O Parlamento fica em Peste. É o maior edifício da Hungria e brilha a dourado à noite." },
+  { q: "Em que lado da cidade fica o Bastião dos Pescadores?", a: ["Buda", "Peste", "Na Ilha Csepel", "Em Kőbánya"], fact: "Fica na Colina do Castelo, em Buda, com uma das melhores vistas sobre o Parlamento." },
+  { q: "Quantas torres tem o Bastião dos Pescadores?", a: ["7", "4", "9", "12"], fact: "Sete torres, uma por cada uma das sete tribos magiares que chegaram em 896." },
+  { q: "Onde ficam as termas Széchenyi?", a: ["No Parque da Cidade (Városliget)", "Na Ilha Margarida", "Dentro do Castelo de Buda", "Junto ao aeroporto"], fact: "São um dos maiores complexos de banhos termais da Europa. Há quem jogue xadrez dentro da água!" },
+  { q: "A linha M1 do metro de Budapeste, de 1896, é…", a: ["A mais antiga da Europa continental", "A mais longa da Europa", "A primeira do mundo", "Totalmente automática"], fact: "Só o metro de Londres é mais antigo. A M1 corre debaixo da Avenida Andrássy." },
+  { q: "Que invenção húngara de 1974 deu a volta ao mundo?", a: ["O Cubo de Rubik", "A caneta esferográfica", "O fósforo", "O holograma"], fact: "Ernő Rubik, professor em Budapeste, criou-o para explicar geometria aos alunos." },
+  { q: "Que ilha fica no Danúbio, entre Buda e Peste, cheia de parques?", a: ["Ilha Margarida", "Ilha Isabel", "Ilha Matias", "Ilha Sissi"], fact: "A Margitsziget quase não tem carros e tem uma fonte musical que “dança” ao som de música." },
+  { q: "Quem está no topo da coluna da Praça dos Heróis?", a: ["O Arcanjo Gabriel", "Santo Estêvão", "O Rei Matias", "A Imperatriz Sissi"], fact: "O arcanjo segura a coroa de Santo Estêvão e uma cruz dupla." },
+  { q: "O Parlamento e a Basílica de Santo Estêvão têm ambos 96 metros. Porquê?", a: ["Lembram 896, a chegada dos magiares", "Foi um acaso", "É a altura máxima legal", "Homenagem a 96 reis"], fact: "Nenhum edifício em Budapeste deve ser mais alto do que estes dois." },
+  { q: "Na Hungria, o gulyás é originalmente…", a: ["Uma sopa de carne com páprica", "Um bolo de chocolate", "Um queijo de cabra", "Uma bebida de ervas"], fact: "Gulyás vem de “gulya” (manada): era a comida dos vaqueiros da planície." },
+  { q: "Qual é a especiaria mais associada à cozinha húngara?", a: ["Páprica", "Açafrão", "Canela", "Cominhos"], fact: "Há páprica doce, picante, fumada… e Szeged e Kalocsa disputam a melhor." },
+  { q: "O que é um “romkocsma”?", a: ["Um bar num prédio antigo e meio em ruínas", "Uma pastelaria", "Um barco-restaurante", "Uma loja de antiguidades"], fact: "Os ruin bars nasceram no bairro judeu. O Szimpla Kert é o mais famoso." },
+  { q: "Que elétrico é famoso pelo percurso ao longo do Danúbio, com vista para o Castelo?", a: ["O elétrico 2", "O elétrico 28", "O elétrico 4-6", "O elétrico 47"], fact: "O 2 passa ao lado do Parlamento e é considerado um dos percursos de elétrico mais bonitos da Europa." },
+  { q: "O que está no topo da Colina Gellért?", a: ["A Estátua da Liberdade e a Cidadela", "O Parlamento", "A Ópera", "As termas Széchenyi"], fact: "A Szabadság-szobor segura uma folha de palmeira e vê-se de quase toda a cidade." },
+  { q: "O que é a pálinka?", a: ["Aguardente de fruta", "Panqueca doce", "Pão de alho", "Sopa fria de cerejas"], fact: "Faz-se de ameixa, damasco, pera… e bebe-se num golinho, com “Egészségedre!”." },
+  { q: "Tokaji é famoso por ser…", a: ["Um vinho doce", "Um queijo azul", "Um bairro de Budapeste", "Um doce de papoila"], fact: "Luís XIV chamou-lhe “o vinho dos reis, o rei dos vinhos”." },
+  { q: "Em quantos distritos está dividida Budapeste?", a: ["23", "12", "8", "31"], fact: "São numerados com algarismos romanos. O V é o centro de Peste, onde fica o Parlamento." },
+  { q: "O húngaro é da mesma família de línguas que…", a: ["O finlandês e o estónio", "O alemão e o neerlandês", "O russo e o polaco", "O italiano e o romeno"], fact: "É uma língua urálica (fino-úgrica), por isso soa tão diferente dos vizinhos." },
+  { q: "A Ponte Isabel (Erzsébet híd) tem o nome de…", a: ["A Imperatriz Sissi", "Uma santa", "A rainha de Inglaterra", "A filha de um pescador"], fact: "Sissi adorava a Hungria e era muito querida pelos húngaros." },
+  { q: "Quais são as cores da bandeira húngara?", a: ["Vermelho, branco e verde", "Vermelho, amarelo e verde", "Azul, branco e vermelho", "Verde, branco e laranja"], fact: "Três faixas horizontais. São as cores das fitas e lacinhos destes jogos!" },
+  { q: "Como se chama a Hungria… em húngaro?", a: ["Magyarország", "Hungária", "Ungarn", "Budavár"], fact: "“Magyar” é húngaro e “ország” é país: o país dos magiares." },
+  { q: "O Danúbio desagua em que mar?", a: ["Mar Negro", "Mar Báltico", "Mar do Norte", "Mar Adriático"], fact: "Nasce na Floresta Negra, na Alemanha, e passa por quatro capitais: Viena, Bratislava, Budapeste e Belgrado." },
+  { q: "A torta Dobos, criada em Budapeste em 1885, tem por cima…", a: ["Uma camada de caramelo estaladiço", "Chantili e morangos", "Sementes de papoila", "Coco ralado"], fact: "O pasteleiro József Dobos inventou-a para durar mais tempo sem estragar." },
+  { q: "Como chamam os húngaros à noite de 31 de dezembro?", a: ["Szilveszter", "Karácsony", "Húsvét", "Farsang"], fact: "Szilveszter vem de São Silvestre. Karácsony é o Natal e Húsvét a Páscoa." },
+  { q: "Segundo a tradição, que carne NÃO se come no dia de Ano Novo na Hungria?", a: ["Aves", "Porco", "Vaca", "Borrego"], fact: "As galinhas esgravatam para trás e a sorte “voa”. O porco fuça para a frente: dá sorte!" },
+  { q: "E o que se come no dia 1 de janeiro para ter dinheiro no novo ano?", a: ["Lentilhas", "Castanhas", "Arroz-doce", "Bacalhau"], fact: "As lentilhas parecem moedinhas: quanto mais se come, mais forints no ano novo." },
+  { q: "Qual é o mercado coberto mais antigo e maior de Budapeste?", a: ["O Mercado Central (Nagyvásárcsarnok)", "O mercado de Natal da Vörösmarty tér", "O Szimpla Kert", "A Feira de Ecseri"], fact: "Fica junto à Ponte da Liberdade. No primeiro andar vendem lángos!" },
+  { q: "Qual destas avenidas é Património Mundial da UNESCO?", a: ["Andrássy út", "Váci utca", "Rákóczi út", "Üllői út"], fact: "A Avenida Andrássy liga o centro à Praça dos Heróis e tem a Ópera pelo caminho." },
+];
