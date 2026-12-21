@@ -17,7 +17,7 @@
   I18n.add({
     "r.title": { pt: "Corrida para o Barco", en: "Race to the Boat" },
     "r.story": { pt: "{a} e {b} aterraram em Budapeste e são 23:50 de 31 de dezembro! O barco no Danúbio sai à meia-noite para o fogo de artifício. Atravessem a cidade a correr!", en: "{a} and {b} just landed in Budapest and it's 23:50 on New Year's Eve! The boat on the Danube leaves at midnight for the fireworks. Run across the city!" },
-    "r.hMove": { pt: "andar", en: "walk" },
+    "r.hMove": { pt: "andar", en: "walk" }, "r.space": { pt: "Espaço", en: "Space" },
     "r.hJump": { pt: "saltar (carregar mais = mais alto)", en: "jump (hold longer = higher)" },
     "r.hStomp": { pt: "saltem em cima dos pombos e das bolas de neve", en: "stomp on pigeons and snowballs" },
     "r.hBox": { pt: "batam com a cabeça nos presentes", en: "head-bump the gift boxes" },
