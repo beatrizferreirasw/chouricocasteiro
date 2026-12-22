@@ -297,7 +297,7 @@ function newLangos(x, y, z) {
 /* ---------------------------------------------------------- characters */
 const pair = Hedgehog.load();
 $("start-duo").innerHTML = Hedgehog.svg(pair[0], { pose: "happy", label: false }) + Hedgehog.svg(pair[1], { flip: true, label: false });
-const heroes = [0, 1].map((i) => { const g = H3.build(THREE, i); g.rotation.y = Math.PI; scene.add(g); return g; });
+const heroes = pair.map(({ idx: i }) => { const g = H3.build(THREE, i); g.rotation.y = Math.PI; scene.add(g); return g; });
 const blobs = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0x0a0a1e, transparent: true, opacity: 0.42, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); return m; });
 
 /* -------------------------------------------------------------- state */
@@ -499,6 +499,7 @@ function labels() {
   if (lastEnd && !$("end").hidden) showEnd(lastEnd, true);
 }
 document.addEventListener("langchange", labels);
+document.addEventListener("playerchange", () => heroes.reverse());
 
 /* ---------------------------------------------------------- fireworks */
 const FW = [0xff4d6d, 0xf2c14e, 0x7ad3ff, 0xffffff, 0x57d68d, 0xff7eb6, 0xc77dff], bursts = [];
@@ -561,6 +562,6 @@ let last = performance.now();
 (function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(1 / 20, Math.max(0, (now - last) / 1000)); last = now;
-  if (state === "paused") return;
+  if (state === "paused" || window.Jam.paused) return;
   update(dt / 2); update(dt / 2); draw(dt);
 })(last);

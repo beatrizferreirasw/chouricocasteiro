@@ -638,7 +638,7 @@
   /* --------------------------------------------------------------- loop */
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (!day.done && !document.hidden) {
+    if (!day.done && !document.hidden && !window.Jam.paused) {
       if (fryer) {
         const before = fryer.done;
         fryer.done = Math.min(1, fryer.done + dt / FRY_TIME);

@@ -8,7 +8,7 @@ body { overflow: hidden; position: fixed; inset: 0; background: #0b1230; touch-a
 /* ---------- HUD ---------- */
 .hud {
   position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
-  top: calc(8px + var(--safe-top)); width: min(360px, calc(100% - 220px));
+  top: calc(8px + var(--safe-top)); width: min(360px, calc(100% - 510px));
   pointer-events: none; text-align: center; text-shadow: 0 2px 3px rgba(0, 0, 0, .6);
 }
 .clock {
@@ -22,7 +22,7 @@ body { overflow: hidden; position: fixed; inset: 0; background: #0b1230; touch-a
 .hearts { font-size: 15px; letter-spacing: 1px; white-space: nowrap; }
 .where { color: var(--cream); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cakes { white-space: nowrap; } .cakes b { font: 800 19px/1 var(--font-display); color: var(--gold); }
-@media (max-width: 620px) { .hud { top: calc(60px + var(--safe-top)); width: calc(100% - 28px); } }
+@media (max-width: 780px) { .hud { top: calc(60px + var(--safe-top)); width: calc(100% - 28px); } }
 
 .banner {
   position: fixed; z-index: 22; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.8); opacity: 0;
@@ -70,3 +70,5 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
 @media (hover: none) and (pointer: coarse) { .howto kbd { display: none; } .howto .k:has(kbd)::before { content: "👆"; } }
 @media (max-height: 600px) { .overlay { padding: 14px 18px; } .overlay .duo { display: none !important; } .howto { gap: 3px; } .pad button { width: 70px; height: 70px; } .pad .jump { width: 88px; height: 88px; } }
 @media (max-height: 600px) { .banner { top: 34%; padding: 6px 16px; font-size: 20px; } .banner small { font-size: 12px; } .clock { font-size: 22px; } .hud { top: calc(5px + var(--safe-top)); } }
+@media (max-height: 600px) and (max-width: 780px) { .hud { top: calc(58px + var(--safe-top)); } }
+@media (max-height: 480px) and (min-width: 600px) { .overlay { width: min(680px, calc(100vw - 32px)); } .overlay h1, .overlay h2 { font-size: 28px; } .overlay p { margin-bottom: 8px; line-height: 1.35; } .howto { grid-template-columns: 1fr 1fr; max-width: none; } .overlay .btn.big { min-height: 46px; padding: 8px 24px; } }

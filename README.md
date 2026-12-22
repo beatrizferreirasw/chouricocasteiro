@@ -2,7 +2,7 @@
 
 A small Budapest-themed game jam starring two hedgehogs (ouriços cacheiros).
 Plain HTML, CSS and JavaScript: no build step. The only library is three.js. Made for phones (tested at iPhone Pro Max size) and desktop.
-Every page is in Portuguese and English (EN/PT button in the top bar; the choice is remembered). The hedgehogs are 3D models built in code (`assets/js/hedgehog3d.js`); three.js 0.170 is loaded from the jsDelivr CDN, so the games need an internet connection.
+Every page is in Portuguese and English (EN/PT button in the top bar; the choice is remembered). The round button next to the sound button picks the player's character (Chouriço or Casteiro); the choice is remembered on the device, leads in every game, and the games stand still while its window is open. The hedgehogs are 3D models built in code (`assets/js/hedgehog3d.js`); three.js 0.170 is loaded from the jsDelivr CDN, so the games need an internet connection.
 
 | Game | Folder | What it is |
 |---|---|---|
@@ -18,7 +18,8 @@ Every page is in Portuguese and English (EN/PT button in the top bar; the choice
 index.html              hub (game list is at the bottom of the file)
 assets/js/jam.js        shared: sound effects (Web Audio), confetti, toast, storage, page transitions
 assets/js/i18n.js       Portuguese / English text
-assets/js/hedgehog3d.js the two hedgehogs as three.js models, with their poses
+assets/js/hedgehog3d.js the two hedgehogs as three.js models, with their poses (Chouriço: pink polka-dot bow, lashes, gold necklace; Casteiro: red bow tie)
+assets/js/account.js    the account button in the top bar: play as Chouriço or Casteiro
 assets/js/gfx.js        shared look of the 3D games: glow, reflections, textures, automatic quality drop
 assets/js/hedgehog.js   pictures of those models for the hub, quiz, lángos and Hungarian pages
 assets/art/             the site icon

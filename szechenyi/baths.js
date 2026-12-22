@@ -106,7 +106,7 @@ function resize() {
 }
 
 /* ------------------------------------------------------------ actors */
-const swimmers = [0, 1].map((i) => {
+const swimmers = Hedgehog.load().map(({ idx: i }) => {
   const g = new THREE.Group(), hog = H3.build(THREE, i); hog.position.y = -0.22; g.add(hog);
   const ring = new THREE.Group(); ring.position.y = 0.1; g.add(ring);
   for (let k = 0; k < 8; k++) { const seg = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.2, 12, 8, Math.PI / 4 + 0.01), k % 2 ? white : M(i ? 0x2f9e5b : 0xe2394f, { roughness: 0.4 })); seg.rotation.set(-Math.PI / 2, 0, k * Math.PI / 4); seg.castShadow = true; ring.add(seg); }
@@ -205,7 +205,7 @@ canvas.addEventListener("pointermove", (e) => {
 ["pointerup", "pointercancel"].forEach((n) => canvas.addEventListener(n, (e) => { if (finger && finger.id === e.pointerId) finger = null; }));
 ["gesturestart", "dblclick", "contextmenu"].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));
 $("start-btn").addEventListener("click", startGame); $("again-btn").addEventListener("click", startGame); $("pause-btn").addEventListener("click", () => pause(true)); $("resume-btn").addEventListener("click", () => pause(false));
-document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); }); document.addEventListener("langchange", labels);
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); }); document.addEventListener("langchange", labels); document.addEventListener("playerchange", () => swimmers.reverse());
 
 /* ------------------------------------------------------ steam and snow */
 function cloud(n, size, opacity, color = 0xffffff) { const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([rnd(-0.5, 0.5), Math.random(), rnd(-0.5, 0.5)], i * 3); const m = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(a, 3)), new THREE.PointsMaterial({ map: soft, size, color, transparent: true, opacity, depthWrite: false })); m.frustumCulled = false; scene.add(m); return m; }
@@ -230,4 +230,4 @@ resize(); layout(); addEventListener("resize", resize); labels(); $("start-duo")
 if (document.fonts) document.fonts.ready.then(build);     // the palace sign needs the web font
 if (/debug/.test(location.search)) window.__bath = { me, aim, tick: (dt) => { time += dt; if (state === "play") play(dt); }, things: () => ({ bubbles, ices, snows, ducks, jets, tables }), info: () => ({ state, clock: +clock.toFixed(1), temp: +temp.toFixed(1), score, got, calls: view.renderer.info.render.calls }) };
 let prev = performance.now();
-requestAnimationFrame(function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; if (state === "paused") return; time += dt; if (state === "play") play(dt); draw(dt); });
+requestAnimationFrame(function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; if (state === "paused" || window.Jam.paused) return; time += dt; if (state === "play") play(dt); draw(dt); });

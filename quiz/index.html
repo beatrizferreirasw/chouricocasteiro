@@ -99,6 +99,7 @@
   <script src="../assets/js/jam.js"></script>
   <script src="../assets/js/i18n.js"></script>
   <script src="../assets/js/hedgehog.js"></script>
+  <script src="../assets/js/account.js"></script>
   <script src="questions.js"></script>
   <script>
     I18n.add({
@@ -195,7 +196,7 @@
 
       function tick(now) {
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
-        if (!answered && !document.hidden) {
+        if (!answered && !document.hidden && !Jam.paused) {
           tLeft -= dt;
           const bar = $("timer"); bar.style.width = Math.max(0, tLeft / TIME) * 100 + "%"; bar.classList.toggle("low", tLeft < 5);
           if (tLeft <= 0) { answer(null); return; }

@@ -2,9 +2,11 @@
    hedgehog.js — the two hedgehogs for pages: pictures rendered from the 3D
    models in hedgehog3d.js (three.js is loaded on demand from a CDN).
 
-     Hedgehog.load()                 -> [Chouriço, Casteiro]
+     Hedgehog.load()                 -> [the player's hedgehog, the other one] (one shared array)
+     Hedgehog.player / setPlayer(i)  -> 0 Chouriço, 1 Casteiro; swaps every picture on the page, then
+                                        fires "playerchange" and "langchange" so texts are redrawn
      Hedgehog.svg(cfg, opts)         -> HTML string (a <span class="hh">) for pages
-         opts.pose   "stand" | "happy" | "sad"
+         opts.pose   "stand" | "happy" | "sad" | "face" (square close-up)
          opts.flip   true = mirrored
      Hedgehog.image(cfg, opts)       -> Promise<canvas> (opts.px = height)
      Hedgehog.ready                  -> Promise, resolves when the pictures are rendered
@@ -16,10 +18,17 @@
 
   const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
   const W = 400, H = 520, ASPECT = W / H;
-  const POSES = ["stand", "happy", "sad"];
+  const POSES = ["stand", "happy", "sad", "face"], KEY = "bpjam:player";
 
   const DEFAULTS = [{ idx: 0, name: "Chouriço" }, { idx: 1, name: "Casteiro" }];
-  const load = () => DEFAULTS.map((d) => ({ ...d }));
+  let player = 0; try { player = localStorage.getItem(KEY) === "1" ? 1 : 0; } catch (e) { /* private mode */ }
+  const pair = [{ ...DEFAULTS[player] }, { ...DEFAULTS[1 - player] }], load = () => pair;
+  function setPlayer(i) {
+    i = i ? 1 : 0; if (i === player) return; player = i; try { localStorage.setItem(KEY, String(i)); } catch (e) { /* */ }
+    pair.reverse();
+    document.querySelectorAll("img.hh-img[data-k]").forEach((el) => { if (el.closest("[data-fixed]")) return; const [n, p] = el.dataset.k.split(":"); el.dataset.k = `${1 - n}:${p}`; if (urls[el.dataset.k]) el.src = urls[el.dataset.k]; });
+    document.dispatchEvent(new CustomEvent("playerchange", { detail: i })); document.dispatchEvent(new CustomEvent("langchange"));
+  }
   const idxOf = (c) => (c && c.idx === 1) || (c && c.name === DEFAULTS[1].name) ? 1 : 0;
 
   const urls = {};               // "0:stand" -> data URL
@@ -47,7 +56,8 @@
       g.rotation.y = 0.38;
       scene.add(g);
       for (const p of POSES) {
-        Hedgehog3D.pose(g, p, p === "happy" ? 0 : 1);
+        const face = p === "face"; renderer.setSize(face ? 220 : W, face ? 220 : H, false); cam.aspect = face ? 1 : ASPECT; cam.fov = face ? 17 : 26; cam.position.set(face ? 0.75 : 0.9, face ? 1.0 : 1.05, 3.6); cam.lookAt(0, face ? 0.86 : 0.62, 0); cam.updateProjectionMatrix(); g.rotation.y = face ? 0.2 : 0.38;
+        Hedgehog3D.pose(g, face ? "stand" : p, p === "happy" ? 0.12 : 1);
         renderer.render(scene, cam);
         urls[i + ":" + p] = canvas.toDataURL("image/png");
       }
@@ -61,6 +71,7 @@
   const css = document.createElement("style");
   css.textContent = `.hh{position:relative;display:inline-block;width:100%;aspect-ratio:${W}/${H};line-height:0;vertical-align:bottom}
 .hh>img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3))}
+.hh.face{aspect-ratio:1}.hh.face>img{filter:none}
 .hh.flip{transform:scaleX(-1)}
 .hh.happy{animation:hh-hop .9s ease-in-out infinite}
 .hh.flip.happy{animation-name:hh-hop-f}
@@ -72,7 +83,7 @@
   function svg(c, o = {}) {
     const pose = POSES.includes(o.pose) ? o.pose : "stand";
     const k = idxOf(c) + ":" + pose;
-    const cls = `hh${o.flip ? " flip" : ""}${pose === "happy" ? " happy" : ""}`;
+    const cls = `hh${pose === "face" ? " face" : ""}${o.flip ? " flip" : ""}${pose === "happy" ? " happy" : ""}`;
     const label = o.label === false ? 'aria-hidden="true"' : `role="img" aria-label="${esc((c && c.name) || "Ouriço")}"`;
     return `<span class="${cls}" ${label}><img class="hh-img" alt="" data-k="${k}" src="${urls[k] || BLANK}"></span>`;
   }
@@ -89,5 +100,5 @@
     return cv;
   }
 
-  window.Hedgehog = { DEFAULTS, ASPECT, THREE_URL, load, svg, image, ready };
+  window.Hedgehog = { DEFAULTS, ASPECT, THREE_URL, load, svg, image, ready, setPlayer, get player() { return player; } };
 })();
