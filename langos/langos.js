@@ -78,8 +78,9 @@
   const tr = (T) => I18n.pick({ pt: T.pt, en: T.en });
 
   const PEOPLE = [
-    ["🐻", "Bence"], ["🦊", "Zsófi"], ["🐰", "Lili"], ["🐼", "Ádám"], ["🐨", "Réka"], ["🦉", "Máté"],
-    ["🐸", "Dóra"], ["🐷", "Gergő"], ["🐱", "Anna"], ["🐶", "Péter"], ["🦌", "Kata"], ["🐧", "Laci"],
+    // only emojis that are just a face: the body is drawn underneath
+    ["🐻", "Bence"], ["🦊", "Zsófi"], ["🐰", "Lili"], ["🐼", "Ádám"], ["🐨", "Réka"], ["🐯", "Máté"],
+    ["🐸", "Dóra"], ["🐷", "Gergő"], ["🐱", "Anna"], ["🐶", "Péter"], ["🦁", "Kata"], ["🐮", "Laci"],
   ];
   // winter outfits: [coat, hat, hat cuff, scarf]
   const OUTFITS = [
@@ -658,11 +659,9 @@
   /* --------------------------------------------------------------- end */
   function renderEnd() {
     if (!endState) return;
-    const { avg, record, good } = endState;
+    const { avg, record } = endState;
     $("end-h").textContent = t(avg >= 2.5 ? "lg.endTop" : avg >= 1.5 ? "lg.endOk" : "lg.endBad");
     $("end-text").textContent = t("lg.endText", { a: pair[0].name, b: pair[1].name, money: fmt(day.money), n: CUSTOMERS, avg: avg.toFixed(1) }) + (record ? t("common.record") : "");
-    const art = $("end-art");
-    if (good) { if (!art.getAttribute("src")) art.src = "../assets/art/champagne.webp"; art.hidden = false; } else art.hidden = true;
   }
 
   function endDay() {
@@ -674,7 +673,7 @@
     if (record) store.set("langos-best", day.money);
     updateHud(); refreshButtons();
     const good = avg >= 2;
-    endState = { avg, record, good };
+    endState = { avg, record };
     $("end-duo").innerHTML = Hedgehog.svg(pair[0], { pose: good ? "happy" : "stand", label: false }) + Hedgehog.svg(pair[1], { pose: good ? "happy" : "stand", flip: true, label: false });
     $("end-stars").innerHTML = day.stars.map((s) => `<span class="s${s}">${"★".repeat(s) || "✕"}</span>`).join("");
     renderEnd();

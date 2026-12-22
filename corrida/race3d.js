@@ -345,6 +345,7 @@ function newLangos(x, y, z) {
 
 /* ---------------------------------------------------------- characters */
 const pair = Hedgehog.load();
+$("start-duo").innerHTML = Hedgehog.svg(pair[0], { pose: "happy", label: false }) + Hedgehog.svg(pair[1], { flip: true, label: false });
 const heroes = [0, 1].map((i) => { const g = H3.build(THREE, i); g.rotation.y = Math.PI; scene.add(g); return g; });
 const blobs = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0x0a0a1e, transparent: true, opacity: 0.42, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); return m; });
 
@@ -541,8 +542,8 @@ function countdown(n) {
   setTimeout(() => { showCount(""); showEnd("win"); }, 4200);
 }
 function showEnd(kind, relabel) {
-  lastEnd = kind; const [a, b] = pair, won = kind === "win"; $("end-art").hidden = !won; $("end-duo").hidden = won;
-  $("end-duo").innerHTML = Hedgehog.svg(a, { pose: "sad", label: false }) + Hedgehog.svg(b, { pose: "sad", flip: true, label: false });
+  lastEnd = kind; const [a, b] = pair, won = kind === "win"; const mood = won ? "happy" : "sad";
+  $("end-duo").innerHTML = Hedgehog.svg(a, { pose: mood, label: false }) + Hedgehog.svg(b, { pose: mood, flip: true, label: false });
   if (won) {
     if (!relabel) { const prev = store.get(BEST, null); wasRecord = prev == null || cakeN > prev; if (wasRecord) store.set(BEST, cakeN); }
     const l = Math.max(0, Math.round(ending.left)); $("end-h").textContent = t("r.winH"); $("end-text").textContent = t("r.winT", { a: a.name, b: b.name, m: Math.floor(l / 60), s: l % 60, c: cakeN }) + (wasRecord ? t("common.record") : "");

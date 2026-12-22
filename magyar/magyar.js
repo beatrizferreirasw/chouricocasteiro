@@ -12,6 +12,7 @@
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const byId = Object.fromEntries(PHRASES.map((p) => [p.id, p]));
   const pair = Hedgehog.load();
+  document.getElementById("intro-duo").innerHTML = Hedgehog.svg(pair[0], { pose: "happy", label: false }) + Hedgehog.svg(pair[1], { flip: true, label: false });
   const ROUNDS = 10;
 
   I18n.add({
@@ -319,9 +320,8 @@
     if (!lastEnd) return;
     const { right: r, record, missed: m } = lastEnd;
     const good = r >= 7;
-    $("end-art").innerHTML = good
-      ? `<img class="champ" src="../assets/art/champagne.webp" alt="" width="900" height="1188">`
-      : `<div class="duo">${Hedgehog.svg(pair[0], { pose: r >= 4 ? "stand" : "sad", label: false })}${Hedgehog.svg(pair[1], { pose: r >= 4 ? "stand" : "sad", flip: true, label: false })}</div>`;
+    const mood = good ? "happy" : r >= 4 ? "stand" : "sad";
+    $("end-art").innerHTML = `<div class="duo">${Hedgehog.svg(pair[0], { pose: mood, label: false })}${Hedgehog.svg(pair[1], { pose: mood, flip: true, label: false })}</div>`;
     $("end-h").textContent = T(r === 10 ? "m.end.10" : good ? "m.end.7" : r >= 4 ? "m.end.4" : "m.end.0");
     $("end-text").textContent = T("m.end.text", { n: r, t: ROUNDS, s: bestStreak }) + (record ? T("common.record") : "");
     $("review").innerHTML = m.length
@@ -371,6 +371,5 @@
 
   const setTitle = () => { document.title = `Magyarul! · ${T("m.title")}`; };
   document.addEventListener("langchange", setTitle); setTitle();
-  $("intro").querySelector(".banner").onerror = function () { this.remove(); };
   renderIntro();
 })();

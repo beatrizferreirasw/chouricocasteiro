@@ -19,7 +19,7 @@ assets/js/jam.js        shared: sound effects (Web Audio), confetti, toast, stor
 assets/js/i18n.js       Portuguese / English text
 assets/js/hedgehog3d.js the two hedgehogs as three.js models, with their poses
 assets/js/hedgehog.js   pictures of those models for the hub, quiz, lángos and Hungarian pages
-assets/art/             the watercolour paintings
+assets/art/             the site icon
 assets/css/theme.css    shared look
 corrida/  magyar/  langos/  quiz/
 ```

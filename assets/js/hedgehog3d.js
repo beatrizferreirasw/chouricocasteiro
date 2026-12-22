@@ -7,7 +7,7 @@
      Hedgehog3D.pose(group, pose, t)   -> animate: "stand" | "walk" | "jump" | "happy" | "sad"
          t = time in seconds, group.userData.walk = distance walked (for "walk")
 
-   Like the painting: she has a red bow and a red scarf, he has a green scarf.
+   She has a red bow and a red scarf, he has a green scarf.
    ========================================================================== */
 (function () {
   "use strict";
