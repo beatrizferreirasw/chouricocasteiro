@@ -73,7 +73,7 @@
     <div class="hero-actions"><button class="btn lang" data-lang-toggle type="button">EN</button><button class="btn icon" data-mute-toggle type="button"></button></div>
     <p class="eyebrow"><span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span> Budapest Game Jam <span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span></p>
     <h1 class="title" data-i18n="hub.title">Ouriços em Budapeste</h1>
-    <p class="sub" id="sub">Dois ouriços cacheiros, uma cidade com duas margens, lángos a estalar e fogo de artifício sobre o Danúbio.</p>
+    <p class="sub" id="sub">Dois ouriços cacheiros, uma cidade com duas margens, lángos saborosos e fogo de artifício sobre o Danúbio.</p>
 
     <div class="scene" aria-hidden="true">
       <svg class="sky-svg" viewBox="0 0 760 300" preserveAspectRatio="xMidYMax meet">
@@ -129,7 +129,7 @@
       const { t, pick } = I18n;
       I18n.add({
         "hub.title": { pt: "Ouriços em Budapeste", en: "Hedgehogs in Budapest" },
-        "hub.sub": { pt: "{a} e {b}, uma cidade com duas margens, lángos a estalar e fogo de artifício sobre o Danúbio.", en: "{a} and {b}, a city with two banks, sizzling lángos and fireworks over the Danube." },
+        "hub.sub": { pt: "{a} e {b}, uma cidade com duas margens, lángos saborosos e fogo de artifício sobre o Danúbio.", en: "{a} and {b}, a city with two banks, tasty lángos and fireworks over the Danube." },
         "hub.games": { pt: "Jogos", en: "Games" },
         "hub.play": { pt: "Jogar ▶", en: "Play ▶" },
         "hub.soon": { pt: "🔒 Em breve", en: "🔒 Coming soon" },
@@ -138,7 +138,7 @@
 
       // The jam's entries. To add a game: make a folder with an index.html and list it here.
       const GAMES = [
-        { href: "corrida/", ico: "🛥️", accent: "#f2c14e", featured: true, best: "race-best3", bestFmt: (v) => `🏆 ${v} kürtős`,
+        { href: "corrida/", ico: "🛥️", accent: "#f2c14e", featured: true, best: "race-best4", bestFmt: (v) => `🏆 ${v} kürtős`,
           title: { pt: "Corrida para o Barco", en: "Race to the Boat" },
           text: { pt: "São 23:50 da passagem de ano e o barco sai à meia-noite! Saltem por Budapeste, do aeroporto ao Danúbio: pombos, bolas de neve, presentes e pontes.", en: "It's 23:50 on New Year's Eve and the boat leaves at midnight! Jump across Budapest from the airport to the Danube: pigeons, snowballs, gift boxes and bridges." },
           tags: { pt: ["Plataformas 3D", "Ano Novo", "Saltar"], en: ["3D platformer", "New Year", "Jumping"] } },
@@ -154,10 +154,10 @@
           title: { pt: "Quiz de Budapeste", en: "Budapest Quiz" },
           text: { pt: "Buda ou Peste? Que carne não se come no Ano Novo? O que é um kürtőskalács? 10 perguntas, 20 segundos cada.", en: "Buda or Pest? Which meat is avoided on New Year's? What is a kürtőskalács? 10 questions, 20 seconds each." },
           tags: { pt: ["Trivia", "Curiosidades"], en: ["Trivia", "Fun facts"] } },
-        { ico: "🛁", accent: "#2a9d5c", locked: true,
+        { href: "szechenyi/", ico: "♨️", accent: "#35c3d6", best: "szechenyi-best", bestFmt: (v) => `🏆 ${v}`,
           title: { pt: "Banhos Széchenyi", en: "Széchenyi Baths" },
-          text: { pt: "Em breve: relaxar nas termas a apanhar bolhas sem deixar a água arrefecer.", en: "Coming soon: relax in the thermal baths catching bubbles before the water cools." },
-          tags: { pt: ["Em breve"], en: ["Coming soon"] } },
+          text: { pt: "Neva, mas a água está a 38 °C! Flutuem de boia, apanhem bolhas quentes, fujam do gelo e não incomodem os jogadores de xadrez.", en: "It's snowing, but the water is 38 °C! Float on your swim rings, catch warm bubbles, dodge the ice and don't disturb the chess players." },
+          tags: { pt: ["3D", "Relaxar", "90 segundos"], en: ["3D", "Relaxing", "90 seconds"] } },
       ];
 
       function render() {
