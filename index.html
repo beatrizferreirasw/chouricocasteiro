@@ -107,7 +107,6 @@
       </svg>
       <div class="pair" id="pair"><div></div><div></div></div>
     </div>
-    <a class="btn gold edit" href="personalizar/" data-nav data-i18n="hub.edit">✏️ Personalizar ouriços</a>
   </header>
 
   <main>
@@ -121,8 +120,6 @@
   <script src="assets/js/hedgehog.js"></script>
   <script>
     (function () {
-      // First visit: customize the hedgehogs before anything else.
-      if (!Hedgehog.customized()) { location.replace("personalizar/?primeiro"); return; }
 
       const [a, b] = Hedgehog.load();
       const pair = document.getElementById("pair").children;
@@ -133,7 +130,6 @@
       I18n.add({
         "hub.title": { pt: "Ouriços em Budapeste", en: "Hedgehogs in Budapest" },
         "hub.sub": { pt: "{a} e {b}, uma cidade com duas margens, lángos a estalar e fogo de artifício sobre o Danúbio.", en: "{a} and {b}, a city with two banks, sizzling lángos and fireworks over the Danube." },
-        "hub.edit": { pt: "✏️ Personalizar ouriços", en: "✏️ Customise the hedgehogs" },
         "hub.games": { pt: "Jogos", en: "Games" },
         "hub.play": { pt: "Jogar ▶", en: "Play ▶" },
         "hub.soon": { pt: "🔒 Em breve", en: "🔒 Coming soon" },
@@ -142,10 +138,10 @@
 
       // The jam's entries. To add a game: make a folder with an index.html and list it here.
       const GAMES = [
-        { href: "corrida/", ico: "🛥️", accent: "#f2c14e", featured: true, best: "race-best2", bestFmt: (v) => `🏆 ${v} kürtős`,
+        { href: "corrida/", ico: "🛥️", accent: "#f2c14e", featured: true, best: "race-best3", bestFmt: (v) => `🏆 ${v} kürtős`,
           title: { pt: "Corrida para o Barco", en: "Race to the Boat" },
           text: { pt: "São 23:50 da passagem de ano e o barco sai à meia-noite! Saltem por Budapeste, do aeroporto ao Danúbio: pombos, bolas de neve, presentes e pontes.", en: "It's 23:50 on New Year's Eve and the boat leaves at midnight! Jump across Budapest from the airport to the Danube: pigeons, snowballs, gift boxes and bridges." },
-          tags: { pt: ["Plataformas", "Ano Novo", "Saltar"], en: ["Platformer", "New Year", "Jumping"] } },
+          tags: { pt: ["Plataformas 3D", "Ano Novo", "Saltar"], en: ["3D platformer", "New Year", "Jumping"] } },
         { href: "magyar/", ico: "🗣️", accent: "#ff7eb6", best: "magyar-best", bestFmt: (v) => `🏆 ${v}/10`,
           title: { pt: "Fala Húngaro!", en: "Speak Hungarian!" },
           text: { pt: "Köszönöm, szívesen, Boldog új évet! Aprendam as frases que dão jeito na viagem — até pedir um lángos ou um kürtőskalács.", en: "Köszönöm, szívesen, Boldog új évet! Learn the phrases you'll need on the trip — even how to order a lángos or a chimney cake." },

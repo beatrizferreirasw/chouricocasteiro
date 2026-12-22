@@ -39,10 +39,7 @@
   <div class="count" id="count" aria-live="assertive"></div>
 
   <div class="pad" id="pad" hidden>
-    <div class="dpad">
-      <button type="button" id="btn-left" data-i18n-attr="aria-label:r.left">◀</button>
-      <button type="button" id="btn-right" data-i18n-attr="aria-label:r.right">▶</button>
-    </div>
+    <div class="stick" id="stick" data-i18n-attr="aria-label:r.stick" role="application"><span class="knob" id="knob"></span></div>
     <button type="button" id="btn-jump" class="jump" data-i18n-attr="aria-label:r.jump">⤒<small data-i18n="r.jumpS">Saltar</small></button>
   </div>
 
@@ -51,7 +48,7 @@
     <h1 data-i18n="r.title">Corrida para o Barco</h1>
     <p id="story"></p>
     <ul class="howto">
-      <li><span class="k"><kbd>←</kbd><kbd>→</kbd></span><span data-i18n="r.hMove">andar</span></li>
+      <li><span class="k"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span data-i18n="r.hMove">andar</span></li>
       <li><span class="k"><kbd data-i18n="r.space">Espaço</kbd></span><span data-i18n="r.hJump">saltar (mais tempo = mais alto)</span></li>
       <li><span class="k">🐦</span><span data-i18n="r.hStomp">saltem em cima dos pombos e bolas de neve</span></li>
       <li><span class="k">🎁</span><span data-i18n="r.hBox">batam com a cabeça nas caixas de presente</span></li>
@@ -85,6 +82,7 @@
   <script src="../assets/js/jam.js"></script>
   <script src="../assets/js/i18n.js"></script>
   <script src="../assets/js/hedgehog.js"></script>
-  <script src="race.js"></script>
+  <script src="../assets/js/hedgehog3d.js"></script>
+  <script type="module" src="race3d.js" onerror="document.getElementById('story').textContent='⚠️ 3D: sem ligação / no connection'"></script>
 </body>
 </html>
