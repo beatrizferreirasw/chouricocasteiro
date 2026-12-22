@@ -40,3 +40,5 @@ Then open http://localhost:8771. `corrida/?debug` exposes `window.__race` (`info
 ## Publishing
 
 `.github/workflows/deploy.yml` publishes the repository root to GitHub Pages on every push to `main`.
+
+After changing any script or stylesheet, replace the `?v=20261222` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`), so returning visitors do not mix old and new files.

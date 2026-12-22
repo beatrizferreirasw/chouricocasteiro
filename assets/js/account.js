@@ -49,5 +49,5 @@
   document.addEventListener("langchange", show);
 
   const mount = () => { const mute = document.querySelector("[data-mute-toggle]"); if (mute) mute.after(btn); document.body.append(box); I18n.apply(box); show(); };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  mount();      // at once (this script is at the end of the body), so the pictures reach the window when they are ready
 })();

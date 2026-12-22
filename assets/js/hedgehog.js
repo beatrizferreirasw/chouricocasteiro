@@ -36,8 +36,9 @@
 
   // The hedgehog3d.js builder sits next to this file.
   const base = (document.currentScript && document.currentScript.src.replace(/hedgehog\.js.*$/, "")) || "assets/js/";
+  const ver = ((document.currentScript && document.currentScript.src.match(/\?.*$/)) || [""])[0];      // same ?v= as this file
   const loadBuilder = () => window.Hedgehog3D ? Promise.resolve() : new Promise((res, rej) => {
-    const s = document.createElement("script"); s.src = base + "hedgehog3d.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = base + "hedgehog3d.js" + ver; s.onload = res; s.onerror = rej; document.head.appendChild(s);
   });
 
   const ready = Promise.all([import(THREE_URL), loadBuilder()]).then(([THREE]) => {
