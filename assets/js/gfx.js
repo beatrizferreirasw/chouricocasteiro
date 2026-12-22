@@ -5,7 +5,7 @@
      stage(canvas, scene, cam, opts) -> { renderer, resize(w, h), render(dt) }
          reflections, soft shadows, glow (bloom) and an automatic quality drop
          when the phone cannot keep up
-     canvasTex, normalTex, snowNormal, waterNormal, rounded, bake, facade
+     canvasTex, normalTex, snowNormal, waterNormal, rounded, bake, props, facade, backdrop
    ========================================================================== */
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -24,9 +24,10 @@ export function stage(canvas, scene, cam, { exposure = 1, env = 0.4, bloom = 0.5
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
   const glow = new UnrealBloomPass(new THREE.Vector2(4, 4), bloom, 0.55, threshold);
   composer.addPass(new RenderPass(scene, cam)); composer.addPass(glow); composer.addPass(new OutputPass());
-  let tier = 0, W = 4, H = 4, sum = 0, n = 0; const ratio = () => Math.min([2, 1.5, 1.1][tier], devicePixelRatio || 1);
+  let tier = 0, odd = false, W = 4, H = 4, sum = 0, n = 0; const ratio = () => Math.min([2, 1.5, 1.1][tier], devicePixelRatio || 1);
   function resize(w, h) { W = w; H = h; renderer.setPixelRatio(ratio()); renderer.setSize(w, h, false); composer.setPixelRatio(ratio()); composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function render(dt) {
+    if (tier) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (odd = !odd); }      // slow device: shadows every other frame
     if (dt > 0 && dt < 0.12) { sum += dt; if (++n === 100) { if (sum / n > 1 / 40 && tier < 2) { tier++; glow.enabled = tier < 2; resize(W, H); } sum = n = 0; } }
     renderer.info.reset(); composer.render(dt);
   }
@@ -64,9 +65,9 @@ export function bake(root, skip = []) {
   for (const list of sets.values()) {
     const geos = list.map((o) => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); return g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); });
     const out = new THREE.BufferGeometry();
-    for (const [name, size] of [["position", 3], ["normal", 3], ["uv", 2]]) {
+    for (const [name, size] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]].filter(([n]) => n in geos[0].attributes)) {
       const arr = new Float32Array(geos.reduce((n, g) => n + g.attributes[name].count * size, 0)); let at = 0;
-      for (const g of geos) { arr.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+      for (const g of geos) { const a = g.attributes[name]; if (a.normalized) for (let i = 0; i < a.count; i++) for (let k = 0; k < size; k++) arr[at + i * size + k] = a.getComponent(i, k); else arr.set(a.array, at); at += a.count * size; }
       out.setAttribute(name, new THREE.BufferAttribute(arr, size));
     }
     const m = new THREE.Mesh(out, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = true; root.add(m);
@@ -74,25 +75,17 @@ export function bake(root, skip = []) {
   used.forEach((o) => o.parent.remove(o));
 }
 
-// A Budapest apartment-house front: arched shops, tall framed windows, balconies, cornices.
-export function facade(wall, trim, seed, floors = 4, bays = 5) {
-  const W = 512, H = 640, lights = [], rnd = (i) => { const x = Math.sin(seed * 91.7 + i * 37.3) * 43758.5; return x - Math.floor(x); };
-  const map = canvasTex(W, H, (g) => {
-    const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, wall); s.addColorStop(1, "#4b3a4a"); g.fillStyle = wall; g.fillRect(0, 0, W, H); g.globalAlpha = 0.4; g.fillStyle = s; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
-    const base = 150, fh = (H - base - 26) / floors, bw = W / bays;
-    g.fillStyle = "rgba(0,0,0,.18)"; for (let y = H - base; y < H; y += 19) g.fillRect(0, y, W, 2);
-    const band = (y, h) => { g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, y + h, W, 5); g.fillStyle = trim; g.fillRect(0, y, W, h); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(0, y, W, 3); };
-    for (let f = 0; f < floors; f++) for (let b = 0; b < bays; b++) {
-      const x = b * bw + bw / 2, y = 26 + f * fh, w = bw * 0.4, h = fh * 0.62, on = rnd(f * 11 + b) > 0.38, c = on ? ["#ffd98a", "#ffc766", "#ffe9b8", "#ffb95c"][Math.floor(rnd(f + b * 7) * 4)] : "#27305c";
-      g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(x - w / 2 - 7, y + 13, w + 20, h + 14); g.fillStyle = trim; g.fillRect(x - w / 2 - 8, y + 10, w + 16, h + 12);
-      g.beginPath(); if (f % 2) { g.moveTo(x - w / 2 - 13, y + 11); g.lineTo(x, y - 5); g.lineTo(x + w / 2 + 13, y + 11); } else g.rect(x - w / 2 - 12, y + 3, w + 24, 8); g.fill();
-      g.fillStyle = c; g.fillRect(x - w / 2, y + 16, w, h); if (on) lights.push([x - w / 2, y + 16, w, h, c]);
-      g.fillStyle = "#3a2c30"; g.fillRect(x - 1.5, y + 16, 3, h); g.fillRect(x - w / 2, y + 16 + h * 0.32, w, 3);
-      if (f === floors - 2 && b % 2 === seed % 2) { g.fillStyle = trim; g.fillRect(x - w / 2 - 16, y + h + 12, w + 32, 7); g.fillStyle = "#1d1a2c"; for (let k = 0; k <= 8; k++) g.fillRect(x - w / 2 - 14 + k * (w + 26) / 8, y + h - 14, 2.5, 26); g.fillRect(x - w / 2 - 15, y + h - 15, w + 30, 3); }
-    }
-    band(0, 20); band(H - base - 12, 12);
-    for (let b = 0; b < bays; b++) { const x = b * bw + bw / 2, w = bw * 0.68, y = H - base + 58, c = b % 3 === seed % 3 ? "#ff9f5a" : "#ffd98a"; const arch = (q, o) => { q.beginPath(); q.arc(x, y, w / 2 - o, Math.PI, 0); q.rect(x - w / 2 + o, y, w - o * 2, H - y); q.fill(); }; g.fillStyle = trim; arch(g, -6); g.fillStyle = c; arch(g, 0); lights.push([x, y, w, 0, c, arch]); g.fillStyle = "#3a2c30"; g.fillRect(x - 2, y - w / 2, 4, H); g.fillRect(x - w / 2, y, w, 4); }
-  });
-  const emi = canvasTex(W, H, (g) => { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); for (const [x, y, w, h, c, arch] of lights) { g.fillStyle = c; if (arch) arch(g, 0); else { g.fillRect(x, y, w, h); g.fillStyle = "#000"; g.fillRect(x + w / 2 - 1.5, y, 3, h); g.fillRect(x, y + h * 0.32, w, 3); } } });
-  return new THREE.MeshStandardMaterial({ map, emissiveMap: emi, emissive: 0xffffff, emissiveIntensity: 1.15, roughness: 0.9 });
+// Things sculpted in Blender (tools/props.py): const prop = await props(); prop("fir") -> a new Group sharing geometry and materials.
+export async function props() {
+  const { prims } = await window.Hedgehog3D.read(THREE, new URL("../models/props.bin" + new URL(import.meta.url).search, import.meta.url)), S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  const mats = { soft: S({ roughness: 0.85 }), cloth: S({ roughness: 0.55, side: THREE.DoubleSide }), gloss: S({ roughness: 0.25 }), gold: S({ roughness: 0.25, metalness: 0.8 }), light: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(2.6, 2.6, 2.6) }) };
+  return (name) => { const g = new THREE.Group(); for (const p of prims) if (p.part === name) { const m = new THREE.Mesh(p.geo, mats[p.mat]); m.castShadow = p.mat !== "light"; m.receiveShadow = true; g.add(m); } return g; };
 }
+
+// Pictures rendered in Blender (tools/art.py), in assets/img/city/.
+const loader = new THREE.TextureLoader();
+function city(name) { const t = loader.load(new URL("../img/city/" + name + ".webp" + new URL(import.meta.url).search, import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+// A Budapest house front, "facade-0" to "facade-4" or "palace": the walls, plus the lit windows that glow at night.
+export function facade(name) { return new THREE.MeshStandardMaterial({ map: city(name), emissiveMap: city(name + "-lit"), emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.9 }); }
+// A cut-out picture for the far distance, already lit.
+export function backdrop(name, w, h) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: city(name), transparent: true, alphaTest: 0.02, fog: false })); }

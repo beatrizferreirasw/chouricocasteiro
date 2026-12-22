@@ -28,33 +28,14 @@ body {
 .stall {
   position: relative; border-radius: 20px 20px 16px 16px; overflow: hidden;
   border: 4px solid #2e1a0d; box-shadow: 0 0 0 2px rgba(255, 200, 120, .12), 0 20px 40px -16px rgba(0, 0, 0, .8), 0 0 60px -10px rgba(255, 160, 60, .3);
-  background:
-    radial-gradient(110% 80% at 60% 55%, rgba(255, 196, 110, .38), transparent 65%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 2px, rgba(255, 255, 255, .04) 2px 3px, transparent 3px 44px),
-    repeating-linear-gradient(90deg, transparent 0 9px, rgba(0, 0, 0, .05) 9px 10px, transparent 10px 23px),
-    linear-gradient(180deg, #5a3520, #7a4a2b 60%, #4a2a17);
+  background: #5a3520 url(../assets/img/langos/wall.webp?v=20261222b) 50% 100% / 100% 100% no-repeat;
 }
 
 /* roof: snowy beam, striped awning, string lights, bulb sign */
 .roof { position: relative; height: 60px; }
-.awning {
-  position: absolute; top: 0; left: -4px; right: -4px; height: 32px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .18), transparent 40%, rgba(0, 0, 0, .28)),
-    repeating-linear-gradient(90deg, #c81e32 0 22px, #fff1dc 22px 44px);
-  box-shadow: 0 6px 8px -4px rgba(0, 0, 0, .5);
-}
-.awning::before { /* snow on top */
-  content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 9px;
-  background: radial-gradient(circle at 10px 0, #fff 7px, transparent 7.5px) 0 0 / 20px 9px repeat-x, linear-gradient(#fff, #fff) 0 0 / 100% 3px no-repeat;
-  filter: drop-shadow(0 1px 0 rgba(150, 170, 210, .8));
-}
-.awning::after { /* scalloped edge */
-  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 11px;
-  background:
-    radial-gradient(circle at 11px 0, #a8182a 10.5px, transparent 11px) 0 0 / 44px 11px repeat-x,
-    radial-gradient(circle at 33px 0, #e9dcc4 10.5px, transparent 11px) 0 0 / 44px 11px repeat-x;
-}
+.awning { position: absolute; top: 0; left: -2px; right: -2px; height: 48px; background: url(../assets/img/langos/awning.webp?v=20261222b) 50% 0 / 100% 100% no-repeat; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, .45)); }
+
+
 .lights { position: absolute; left: 6px; right: 6px; top: 39px; height: 22px; }
 .lights .wire { position: absolute; inset: 0 0 auto; width: 100%; height: 14px; }
 .lights i {
@@ -101,7 +82,7 @@ body {
   border-radius: 9px; background: #f3e4c6; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .08); font: 800 12px/1.1 var(--font-body);
 }
 .ticket li::before { content: counter(n); position: absolute; left: 4px; top: 50%; translate: 0 -50%; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 9px; display: grid; place-items: center; }
-.ticket li .ico { width: 24px; height: 18px; }
+.ticket li .ico { width: 27px; height: 20px; object-fit: contain; }
 .ticket li.done { background: #c9f2d6; }
 .ticket li.done::before { content: "✓"; background: var(--green); }
 .ticket li.wrong { background: #ffd0d6; }
@@ -122,25 +103,10 @@ body {
 .chef.hop { animation: hop .5s ease; }
 @keyframes hop { 40% { transform: translateY(-12px); } }
 
-.counter {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 46px; z-index: 3;
-  background:
-    linear-gradient(180deg, #e0a76a 0 3px, #b67a45 3px 9px, #6d4122 9px 11px, transparent 11px),
-    repeating-linear-gradient(90deg, transparent 0 70px, rgba(0, 0, 0, .3) 70px 72px),
-    repeating-linear-gradient(180deg, #8a5532 11px 22px, #6e4224 22px 23px),
-    #8a5532;
-  box-shadow: 0 -6px 12px rgba(0, 0, 0, .35);
-}
-.counter::after { /* fir garland with baubles */
-  content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 14px;
-  background:
-    radial-gradient(circle at 24px 10px, #f2c14e 3.2px, transparent 3.8px) 0 0 / 48px 14px repeat-x,
-    radial-gradient(circle at 0 10px, #d7263d 3.6px, transparent 4.2px) 0 0 / 48px 14px repeat-x,
-    radial-gradient(ellipse 26px 9px at 24px 0, transparent 60%, #2f6b3a 62% 88%, transparent 90%) 0 0 / 48px 14px repeat-x;
-  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35));
-}
+.counter { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 3; background: url(../assets/img/langos/counter.webp?v=20261222b) 50% 0 / 100% 100% no-repeat; box-shadow: 0 -6px 12px rgba(0, 0, 0, .35); }
+
 .till { position: absolute; left: 152px; bottom: calc(100% - 8px); width: 62px; transform-origin: bottom center; }
-.till svg { display: block; width: 100%; height: auto; }
+.till img { display: block; width: 100%; height: auto; }
 .till.bump { animation: tillbump .25s ease; }
 @keyframes tillbump { 50% { transform: scale(1.12, .92); } }
 
@@ -223,7 +189,6 @@ body {
 .fryer.ready .hint { animation: hint 1.6s ease-in-out infinite; }
 @keyframes hint { 0%, 100% { opacity: .2; transform: scale(.9); } 50% { opacity: .9; transform: scale(1.05); } }
 
-.lg .pb { transform-box: fill-box; transform-origin: center; transform: scale(var(--puff, 1)); }
 .slot .dropin { transform-box: fill-box; transform-origin: center; animation: dropin .5s cubic-bezier(.3, 1.4, .5, 1), bob 1.8s ease-in-out .5s infinite; }
 @keyframes dropin { from { transform: translateY(-90px) scale(1.2); } }
 @keyframes bob { 50% { transform: translateY(-4px) rotate(1.5deg); } }
@@ -241,16 +206,9 @@ body {
 
 /* plate (Hungarian folk rim) */
 .plate { position: relative; width: 100%; max-width: 240px; aspect-ratio: 4 / 3; }
-.plate::before {
-  content: ""; position: absolute; inset: 6% 1% 4%; border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 42%, #fff 0 50%, #eef2f9 56% 64%, #dce4f1 70%);
-  box-shadow: 0 6px 0 #aab5cc, 0 14px 16px -4px rgba(0, 0, 0, .55);
-}
-.plate::after {
-  content: ""; position: absolute; inset: 12% 7% 10%; border-radius: 50%;
-  border: 4px dotted #d7263d; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #2f5fae, inset 0 0 0 2px #fff, inset 0 0 0 4px #7fb069;
-}
-.on-plate { position: absolute; inset: 9% 7% 11%; z-index: 1; display: grid; place-items: center; }
+.plate::before { content: ""; position: absolute; inset: 0; background: url(../assets/img/langos/plate.webp?v=20261222b) center / 100% 100% no-repeat; }
+
+.on-plate { position: absolute; inset: 8% 13% 13%; z-index: 1; display: grid; place-items: center; }
 .on-plate .lg { width: 100%; height: auto; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .25)); }
 .on-plate .lg.land { animation: land .35s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes land { from { transform: translateY(-40px) scale(1.15) rotate(-6deg); } }
@@ -278,7 +236,7 @@ body {
 .bin[disabled] { opacity: .42; filter: saturate(.6); }
 .bin.tap .ico { animation: tap .3s ease; }
 @keyframes tap { 40% { transform: translateY(-5px) scale(1.12); } }
-.bin .ico { width: 54px; height: 40px; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .3)); }
+.bin .ico { width: 62px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .3)); }
 .bin b { font: 800 12.5px/1.1 var(--font-body); text-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
 .bin small { font-size: 10.5px; line-height: 1.15; color: #f3d9b0; opacity: .9; }
 .bin.dough { background: linear-gradient(180deg, rgba(255, 255, 255, .25), transparent 40%), linear-gradient(180deg, #ffd978, #d9a12e); color: #3a2606; border-color: #8a5e12; box-shadow: 0 4px 0 #8a5e12; }

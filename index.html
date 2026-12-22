@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/theme.css?v=20261222">
+  <link rel="stylesheet" href="assets/css/theme.css?v=20261222b">
   <style>
     .hero { position: relative; z-index: 1; text-align: center; padding: calc(14px + var(--safe-top)) 16px 0; }
     .hero-actions { position: absolute; top: calc(12px + var(--safe-top)); right: clamp(12px, 4vw, 28px); display: flex; gap: 8px; }
@@ -20,13 +20,13 @@
     .hero .sub { margin: 12px auto 0; max-width: 560px; color: var(--muted); font-size: clamp(15px, 2.4vw, 18px); line-height: 1.45; }
 
     /* skyline stage with the two hedgehogs */
-    .scene { position: relative; width: min(760px, 100%); margin: 14px auto 0; aspect-ratio: 760 / 300; }
-    .scene .sky-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .scene { position: relative; width: min(980px, 100%); margin: 16px auto 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 26px; border: 3px solid rgba(242, 193, 78, .5); box-shadow: 0 10px 0 rgba(0, 0, 0, .28), 0 24px 60px -18px rgba(0, 0, 0, .9), 0 0 70px -14px rgba(255, 180, 90, .45); }
+    .scene .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
     .scene .pair { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; align-items: flex-end; width: 46%; }
     .scene .pair div { flex: 1; animation: idle 2.4s ease-in-out infinite; }
     .scene .pair div:last-child { animation-delay: -1.2s; }
     .scene .pair .hh { display: block; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .35)); }
-    .scene .pair { width: 40%; gap: 2%; }
+    .scene .pair { width: 34%; gap: 2%; }
     @keyframes idle { 50% { transform: translateY(-5px); } }
     .edit { margin-top: 6px; }
 
@@ -76,35 +76,7 @@
     <p class="sub" id="sub">Dois ouriços cacheiros, uma cidade com duas margens, lángos saborosos e fogo de artifício sobre o Danúbio.</p>
 
     <div class="scene" aria-hidden="true">
-      <svg class="sky-svg" viewBox="0 0 760 300" preserveAspectRatio="xMidYMax meet">
-        <defs>
-          <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5f93"/><stop offset="1" stop-color="#132a52"/></linearGradient>
-          <linearGradient id="parl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd978"/><stop offset="1" stop-color="#c9952b"/></linearGradient>
-        </defs>
-        <!-- fireworks -->
-        <g class="fw" opacity=".9">
-          <g stroke="#ff7eb6" stroke-width="3" stroke-linecap="round"><path d="M150 50 v-18 M150 50 v18 M150 50 h-18 M150 50 h18 M150 50 l-13 -13 M150 50 l13 13 M150 50 l-13 13 M150 50 l13 -13"/></g>
-          <g stroke="#f2c14e" stroke-width="3" stroke-linecap="round"><path d="M600 40 v-22 M600 40 v22 M600 40 h-22 M600 40 h22 M600 40 l-16 -16 M600 40 l16 16 M600 40 l-16 16 M600 40 l16 -16"/></g>
-          <g stroke="#7ad3ff" stroke-width="2.5" stroke-linecap="round"><path d="M470 70 v-12 M470 70 v12 M470 70 h-12 M470 70 h12 M470 70 l-9 -9 M470 70 l9 9 M470 70 l-9 9 M470 70 l9 -9"/></g>
-        </g>
-        <!-- Parliament silhouette -->
-        <g fill="url(#parl)" opacity=".95">
-          <rect x="190" y="170" width="380" height="60"/>
-          <path d="M340 170 q40 -70 80 0z"/><rect x="376" y="86" width="8" height="30"/><path d="M380 70 l6 18 h-12z"/>
-          <g>
-            <rect x="200" y="140" width="14" height="30"/><path d="M200 140 l7 -18 l7 18z"/>
-            <rect x="546" y="140" width="14" height="30"/><path d="M546 140 l7 -18 l7 18z"/>
-            <rect x="300" y="146" width="10" height="24"/><path d="M300 146 l5 -14 l5 14z"/>
-            <rect x="450" y="146" width="10" height="24"/><path d="M450 146 l5 -14 l5 14z"/>
-            <rect x="250" y="150" width="8" height="20"/><path d="M250 150 l4 -12 l4 12z"/>
-            <rect x="502" y="150" width="8" height="20"/><path d="M502 150 l4 -12 l4 12z"/>
-          </g>
-          <g fill="#2a1d0a" opacity=".35"><rect x="210" y="190" width="350" height="4"/><rect x="210" y="205" width="350" height="4"/></g>
-        </g>
-        <!-- river and quay -->
-        <rect x="0" y="228" width="760" height="72" fill="url(#river)"/>
-        <g stroke="#ffd978" stroke-width="3" opacity=".45" stroke-linecap="round"><path d="M220 246 h40 M300 258 h60 M420 248 h50 M500 262 h40 M260 272 h30"/></g>
-      </svg>
+      <img class="sky" src="assets/img/city/budapest.webp?v=20261222b" alt="" width="1920" height="1200">
       <div class="pair" id="pair"><div></div><div></div></div>
     </div>
   </header>
@@ -115,10 +87,10 @@
   </main>
   <footer class="foot" data-i18n="hub.foot">Feito com ❤️ (e muita páprica) · Boldog új évet! 🎆</footer>
 
-  <script src="assets/js/jam.js?v=20261222"></script>
-  <script src="assets/js/i18n.js?v=20261222"></script>
-  <script src="assets/js/hedgehog.js?v=20261222"></script>
-  <script src="assets/js/account.js?v=20261222"></script>
+  <script src="assets/js/jam.js?v=20261222b"></script>
+  <script src="assets/js/i18n.js?v=20261222b"></script>
+  <script src="assets/js/hedgehog.js?v=20261222b"></script>
+  <script src="assets/js/account.js?v=20261222b"></script>
   <script>
     (function () {
 

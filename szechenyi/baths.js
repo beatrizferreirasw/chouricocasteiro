@@ -7,7 +7,7 @@
    phones and landscape on wide screens (`arena`), and the camera backs away
    until all of it fits.
    ========================================================================== */
-import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade } from "../assets/js/gfx.js?v=20261222";
+import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, props } from "../assets/js/gfx.js?v=20261222b";
 
 const { sfx, fx, store } = window.Jam;
 const I18n = window.I18n, H3 = window.Hedgehog3D, Hedgehog = window.Hedgehog, { t } = I18n;
@@ -54,6 +54,8 @@ const sn = snowNormal(); sn.repeat.set(6, 6);
 const white = M(0xf4f8ff, { roughness: 0.6 }), snowM = new THREE.MeshStandardMaterial({ color: 0xbccbed, roughness: 0.85, normalMap: sn, normalScale: new THREE.Vector2(0.5, 0.5) }), wood = M(0x9a6236), cream = M(0xf0dcaa), dark = M(0x17131c, { roughness: 0.35 });
 const soft = tex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.5, "rgba(255,255,255,.4)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
 
+const prop = await props();
+
 /* pool, terrace and the yellow palace — rebuilt when the screen turns */
 const arena = { w: 9, l: 13 };
 let place = new THREE.Group(), portrait = null; scene.add(place);
@@ -63,14 +65,14 @@ const caustic = (() => {
   return tex(n, n, (g) => { const im = g.createImageData(n, n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 9, b = 9; const u = x / n + Math.sin(y / n * 12.566) * 0.02, v = y / n + Math.sin(x / n * 12.566) * 0.02; for (const q of pts) { const dx = wrap((u - q[0]) % 1), dy = wrap((v - q[1]) % 1), d = Math.hypot(dx, dy); if (d < a) { b = a; a = d; } else if (d < b) b = d; } const k = Math.pow(Math.max(0, 1 - (b - a) * 13), 3), i = (y * n + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = k * 255; } g.putImageData(im, 0, 0); }, true);
 })();
 const caustic2 = caustic.clone(); caustic2.needsUpdate = true;
-const palace = facade("#f0b93c", "#fff0c4", 2, 2, 3), wn = waterNormal();
+const palace = facade("palace"), wn = waterNormal(); palace.emissiveIntensity = 0.55;
 function wall(parent, x, y, z, w, h, d, side) {      // yellow palace wing; `side` also dresses the short ends
   add(parent, G.box, M(0xd9a236), x, y + h / 2, z, w - 0.06, h, d - 0.06); const n = Math.max(1, Math.round(w / 5));
   for (let i = 0; i < n; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(w / n, h), palace); f.position.set(x - w / 2 + (i + 0.5) * w / n, y + h / 2, z + d / 2); f.receiveShadow = true; parent.add(f); }
   if (side) for (let i = 0, k = Math.round(d / 5); i < k; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(d / k, h), palace); f.rotation.y = side * Math.PI / 2; f.position.set(x + side * w / 2, y + h / 2, z - d / 2 + (i + 0.5) * d / k); f.receiveShadow = true; parent.add(f); }
   add(parent, G.rbox, cream, x, y + h, z, w + 0.6, 0.45, d + 0.6); add(parent, G.rbox, snowM, x, y + h + 0.3, z, w + 0.3, 0.34, d + 0.3); for (let i = 0; i <= w / 1.6; i++) add(parent, G.cyl, cream, x - w / 2 + i * 1.6 * (w / (Math.floor(w / 1.6) * 1.6)), y + h + 0.5, z + d / 2 + 0.1, 0.12, 0.7, 0.12);
 }
-function tree(p, x, z, s) { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); p.add(g); add(g, G.cyl, wood, 0, 0.4, 0, 0.16, 0.9, 0.16); for (let i = 0; i < 4; i++) { add(g, G.cone, M(0x1f7a55), 0, 1.2 + i * 0.72, 0, 1.3 - i * 0.27, 1.3, 1.3 - i * 0.27); add(g, G.cone, white, 0, 1.42 + i * 0.72, 0, 1.06 - i * 0.24, 0.98, 1.06 - i * 0.24, false); for (let k = 0; k < 5; k++) { const a = k * 1.2566 + i, r = 1.2 - i * 0.26; add(g, G.low, glow([0xff4d6d, 0xffc24e, 0x5cc8ff][(k + i) % 3], 3), Math.cos(a) * r, 0.75 + i * 0.72, Math.sin(a) * r, 0.07, 0.07, 0.07, false); } } }
+function tree(p, x, z, s) { const g = prop("xmas"); g.position.set(x, 0.1, z); g.scale.setScalar(s); g.rotation.y = x * 3; p.add(g); }
 function lounger(p, x, z, r, c) { const g = new THREE.Group(); g.position.set(x, 0.15, z); g.rotation.y = r; p.add(g); for (const k of [-0.4, 0.4]) add(g, G.rbox, wood, k, 0.25, 0.1, 0.1, 0.12, 1.9); for (let i = 0; i < 6; i++) add(g, G.rbox, wood, 0, 0.33, 0.95 - i * 0.24, 0.92, 0.06, 0.18); const b = add(g, G.rbox, wood, 0, 0.58, -0.75, 0.92, 0.07, 0.95); b.rotation.x = 0.7; add(g, G.rbox, M(c, { roughness: 0.95 }), 0, 0.4, 0.35, 0.8, 0.09, 1.2); const t2 = add(g, G.rbox, M(c, { roughness: 0.95 }), 0, 0.64, -0.7, 0.8, 0.08, 0.9); t2.rotation.x = 0.7; add(g, G.rbox, white, 0, 0.42, 0.7, 0.82, 0.09, 0.14, false); }
 const brolly = new THREE.ConeGeometry(1, 1, 8, 1).toNonIndexed(); brolly.computeVertexNormals();
 function parasol(p, x, z, c) { add(p, G.cyl, wood, x, 1.3, z, 0.06, 2.6, 0.06); add(p, brolly, M(c, { roughness: 0.8 }), x, 2.55, z, 1.5, 0.7, 1.5); add(p, brolly, snowM, x, 2.74, z, 1.1, 0.52, 1.1, false); }
@@ -86,7 +88,7 @@ function build() {
   // stone rim, then a snowy terrace
   for (const s of [-1, 1]) { add(place, G.rbox, cream, s * (W + 0.35), -0.2, 0, 0.7, 1.1, l + 1.4); add(place, G.rbox, cream, 0, -0.2, s * (L + 0.35), w + 1.4, 1.1, 0.7); add(place, G.box, snowM, s * (W + 15.7), -0.35, 0, 30, 1, 90, false); add(place, G.box, snowM, 0, -0.35, s * (L + 20.7), w + 1.5, 1, 40, false); }
   for (const s of [-1, 1]) for (const z of [-L * 0.55, L * 0.55]) {      // lamps
-    const x = s * (W + 1.5); add(place, G.cyl, dark, x, 1.5, z, 0.07, 3, 0.07); for (const k of [-0.35, 0, 0.35]) add(place, G.sph, glow(0xffd48a, 3), x + k, 3.05 + (k ? 0 : 0.3), z, 0.2, 0.2, 0.2, false);
+const q = prop("lamp"); q.position.set(s * (W + 1.5), 0.12, z); q.scale.setScalar(0.95); q.rotation.y = Math.PI / 2; place.add(q);
   }
   for (const s of [-1, 1]) { const x = s * (W - 1.2); for (const k of [-0.28, 0.28]) { const a = add(place, new THREE.TorusGeometry(0.35, 0.05, 8, 16, Math.PI), M(0xdfe6f2, { metalness: 0.8, roughness: 0.25 }), x + k, 0.3, L + 0.1, 1, 1, 1); a.rotation.y = Math.PI / 2; } }   // ladders
   // blue mosaic line, loungers with towels, parasols and fir trees around the pool
@@ -106,6 +108,7 @@ function resize() {
 }
 
 /* ------------------------------------------------------------ actors */
+await H3.load(THREE);
 const swimmers = Hedgehog.load().map(({ idx: i }) => {
   const g = new THREE.Group(), hog = H3.build(THREE, i); hog.position.y = -0.22; g.add(hog);
   const ring = new THREE.Group(); ring.position.y = 0.1; g.add(ring);
@@ -117,17 +120,15 @@ const live = new THREE.Group(); scene.add(live);
 let state = "intro";
 let bubbles = [], ices = [], snows = [], ducks = [], jets = [], tables = [], rings = [], drops = [];
 const bubbleM = new THREE.MeshPhysicalMaterial({ color: 0xffb040, emissive: 0xff8a1a, emissiveIntensity: 0.85, roughness: 0.05, transparent: true, opacity: 0.78, clearcoat: 1 }), iceM = new THREE.MeshPhysicalMaterial({ color: 0xcfeeff, emissive: 0x3f8fd0, emissiveIntensity: 0.35, roughness: 0.12, transparent: true, opacity: 0.88, flatShading: true });
-function duck() { const g = new THREE.Group(), y = M(0xffd21f, { roughness: 0.35, emissive: 0x6b4a00, emissiveIntensity: 0.6 }); add(g, G.sph, y, 0, 0.2, 0, 0.36, 0.28, 0.46); add(g, G.sph, y, 0, 0.58, 0.2, 0.25, 0.25, 0.25); add(g, G.cone, y, 0, 0.36, -0.46, 0.14, 0.26, 0.1).rotation.x = -0.8; add(g, G.sph, M(0xff7a1a), 0, 0.54, 0.46, 0.13, 0.05, 0.12); for (const s of [-1, 1]) add(g, G.low, dark, s * 0.11, 0.66, 0.4, 0.04, 0.05, 0.03, false); return g; }
-function bather(col, cap) {     // a bear up to the shoulders in the water, thinking
-  const g = new THREE.Group(), f = M(col, { roughness: 0.9 }); add(g, G.sph, f, 0, 0.05, 0, 0.5, 0.42, 0.4); add(g, G.sph, f, 0, 0.72, 0.03, 0.4, 0.37, 0.37); add(g, G.sph, M(0xf1ddc0), 0, 0.62, 0.34, 0.19, 0.14, 0.14); add(g, G.sph, dark, 0, 0.68, 0.47, 0.065, 0.05, 0.05, false);
-  for (const s of [-1, 1]) { add(g, G.sph, f, s * 0.3, 1.0, 0, 0.12, 0.12, 0.08); add(g, G.low, dark, s * 0.15, 0.78, 0.36, 0.045, 0.055, 0.03, false); add(g, G.sph, f, s * 0.4, 0.12, 0.35, 0.13, 0.12, 0.3); }
-  add(g, G.dome, M(cap, { roughness: 0.4 }), 0, 0.84, -0.01, 0.38, 0.28, 0.36); return g;
+function duck() { return prop("duck"); }
+function bather(k, cap) {     // a bear up to the shoulders in the water, thinking
+  const g = prop("bear" + k); g.add(prop(cap)); return g;
 }
 const board = tex(128, 128, (g) => { for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { g.fillStyle = (r + c) % 2 ? "#6b4226" : "#f5e3c0"; g.fillRect(c * 16, r * 16, 16, 16); } });
 function chess(i) {
   const g = new THREE.Group(); add(g, G.box, M(0x8a5a35), 0, 0.14, 0, 0.95, 0.12, 0.95); const top = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), new THREE.MeshStandardMaterial({ map: board })); top.rotation.x = -Math.PI / 2; top.position.y = 0.205; g.add(top);
   for (let k = 0; k < 10; k++) { const m = k % 2 ? white : dark, x = -0.36 + ((k * 3) % 8) * 0.105, z = -0.36 + ((k * 5 + i) % 8) * 0.105; add(g, G.cyl, m, x, 0.28, z, 0.035, 0.15, 0.035); add(g, G.low, m, x, 0.38, z, 0.045, 0.045, 0.045, false); }
-  const a = bather([0x9a6a42, 0x6f7f95][i % 2], 0xf2c14e), b = bather([0xe9e4da, 0x8a5a3a][i % 2], 0xd7263d); a.position.x = -1; a.rotation.y = Math.PI / 2; b.position.x = 1; b.rotation.y = -Math.PI / 2; g.add(a, b); g.rotation.y = i ? 0.5 : -0.35; g.userData = { a, b }; return g;
+  const a = bather(i % 2, "capY"), b = bather(2 + i % 2, "capR"); a.position.x = -1; a.rotation.y = Math.PI / 2; b.position.x = 1; b.rotation.y = -Math.PI / 2; g.add(a, b); g.rotation.y = i ? 0.5 : -0.35; g.userData = { a, b }; return g;
 }
 function layout() {
   tables.forEach((q) => live.remove(q.m)); const { w, l } = arena;

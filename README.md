@@ -2,7 +2,7 @@
 
 A small Budapest-themed game jam starring two hedgehogs (ouriços cacheiros).
 Plain HTML, CSS and JavaScript: no build step. The only library is three.js. Made for phones (tested at iPhone Pro Max size) and desktop.
-Every page is in Portuguese and English (EN/PT button in the top bar; the choice is remembered). The round button next to the sound button picks the player's character (Chouriço or Casteiro); the choice is remembered on the device, leads in every game, and the games stand still while its window is open. The hedgehogs are 3D models built in code (`assets/js/hedgehog3d.js`); three.js 0.170 is loaded from the jsDelivr CDN, so the games need an internet connection.
+Every page is in Portuguese and English (EN/PT button in the top bar; the choice is remembered). The round button next to the sound button picks the player's character (Chouriço or Casteiro); the choice is remembered on the device, leads in every game, and the games stand still while its window is open. The hedgehogs, the props, the city and the food are modelled and rendered in Blender by the scripts in `tools/` (see below); three.js 0.170 is loaded from the jsDelivr CDN, so the games need an internet connection.
 
 | Game | Folder | What it is |
 |---|---|---|
@@ -41,4 +41,17 @@ Then open http://localhost:8771. `corrida/?debug` exposes `window.__race` (`info
 
 `.github/workflows/deploy.yml` publishes the repository root to GitHub Pages on every push to `main`.
 
-After changing any script or stylesheet, replace the `?v=20261222` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`), so returning visitors do not mix old and new files.
+### Graphics (Blender)
+
+All the art is made by scripts, so it can be changed and rendered again (needs Blender 5.3: `brew install --cask blender`). Each one writes to a folder of your choice; copy the results into `assets/`.
+
+| Script | Makes | Goes to |
+| --- | --- | --- |
+| `tools/hedgehogs.py` | the two hedgehogs: 3D models and pictures | `assets/models/`, `assets/img/hedgehog/` |
+| `tools/props.py` | pigeons, snowballs, trees, lamps, bears… (`props.bin`) | `assets/models/` |
+| `tools/art.py` | house fronts, Parliament, Buda Castle, night panorama | `assets/img/city/` |
+| `tools/food.py` | dough, toppings, pot, plate and the lángos stall | `assets/img/langos/` |
+
+Example: `blender -b --factory-startup -P tools/food.py -- /tmp/out toppings`
+
+After changing any script, stylesheet, picture or model, replace the `?v=20261222b` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css` and `index.html`), so returning visitors do not mix old and new files.
