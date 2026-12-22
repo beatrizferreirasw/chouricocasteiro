@@ -17,7 +17,7 @@
   "use strict";
 
   const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-  const W = 480, H = 624, ASPECT = W / H;
+  const W = 600, H = 660, ASPECT = W / H;
   const POSES = ["stand", "happy", "sad", "face"], KEY = "bpjam:player";
 
   const DEFAULTS = [{ idx: 0, name: "Chouriço" }, { idx: 1, name: "Casteiro" }];

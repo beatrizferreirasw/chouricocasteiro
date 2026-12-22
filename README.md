@@ -54,4 +54,4 @@ All the art is made by scripts, so it can be changed and rendered again (needs B
 
 Example: `blender -b --factory-startup -P tools/food.py -- /tmp/out toppings`
 
-After changing any script, stylesheet, picture or model, replace the `?v=20261222b` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css` and `index.html`), so returning visitors do not mix old and new files.
+After changing any script, stylesheet, picture or model, replace the `?v=20261222c` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css` and `index.html`), so returning visitors do not mix old and new files.

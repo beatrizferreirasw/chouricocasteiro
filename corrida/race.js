@@ -8,7 +8,7 @@
    screen's right is -z. Everything playable is at x = 0 and every solid thing is
    a box in `solids`; scenery stands behind, at x < 0.
    ========================================================================== */
-import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, backdrop, props } from "../assets/js/gfx.js?v=20261222b";
+import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, backdrop, props } from "../assets/js/gfx.js?v=20261222c";
 
 const { sfx, store } = window.Jam;
 const I18n = window.I18n, H3 = window.Hedgehog3D, Hedgehog = window.Hedgehog;
@@ -285,7 +285,7 @@ const blobs = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CircleGeomet
 let state = "intro", time = 0, clock = CLOCK_START, cakeN = 0, hearts = 3, section_ = -1, checkpoint = 1, ending = null, trail = [], lastEnd = null, wasRecord = false;
 const RIGHT = Math.PI - 0.5, LEFT = 0.5;       // running directions, turned a little so the faces show
 const p = { x: 0, y: 0, z: -1, vx: 0, vy: 0, vz: 0, ground: false, on: null, coyote: 0, inv: 0, hurt: 0, face: RIGHT, dir: 1, dist: 0 };
-const mate = { x: -0.7, y: 0, z: 0, face: RIGHT, dist: 0, moving: false, off: 1 };
+const mate = { x: -0.7, y: 0, z: 0, face: RIGHT, dist: 0, moving: false, off: 1.2 };
 const keys = { l: 0, r: 0, jump: false };
 let jumpAt = -9;
 const flag = new THREE.Group(); scene.add(flag); [0xce2939, 0xffffff, 0x3f8a55].forEach((c, i) => mesh(flag, G.box, M(c), 0, 0.5 - i * 0.5, 1.15, 0.06, 0.5, 2.2));
@@ -307,7 +307,7 @@ function reset() {
   clock = CLOCK_START; cakeN = 0; hearts = 3; section_ = -1; checkpoint = 1; ending = null; lastEnd = null; flag.position.set(0, 7.1, -flagD);
   spawn(1); camera(1, true); updateHud();
 }
-function spawn(d) { Object.assign(p, { x: 0, y: 0, z: -d, vx: 0, vy: 0, vz: 0, ground: true, on: null, inv: 1.2, hurt: 0, face: RIGHT, dir: 1 }); Object.assign(mate, { y: 0, z: -d + 1, face: RIGHT, off: 1 }); trail = []; }
+function spawn(d) { Object.assign(p, { x: 0, y: 0, z: -d, vx: 0, vy: 0, vz: 0, ground: true, on: null, inv: 1.2, hurt: 0, face: RIGHT, dir: 1 }); Object.assign(mate, { y: 0, z: -d + 1.2, face: RIGHT, off: 1.2 }); trail = []; }
 
 /* ------------------------------------------------------------ physics */
 function each(fn) { for (const s of solids) if (s.z0 < p.z + 1 && s.z1 > p.z - 1) fn(s); }
@@ -437,7 +437,7 @@ function play(dt) {
   trail.push({ t: time, y: p.y, z: p.z, face: p.face }); while (trail.length && trail[0].t < time - 0.6) trail.shift();
   let g = trail[0]; for (const q of trail) if (q.t <= time - 0.1) g = q;
   // he runs one step behind; where there is no floor there, he stands beside her
-  const room = floorUnder(g.y + 0.5, g.z + p.dir) > g.y - 0.7 || !p.ground, want = room ? p.dir : 0; mate.off += (want - mate.off) * Math.min(1, dt * 7);
+  const room = floorUnder(g.y + 0.5, g.z + p.dir * 1.2) > g.y - 0.7 || !p.ground, want = room ? p.dir * 1.2 : 0; mate.off += (want - mate.off) * Math.min(1, dt * 7);
   const nz = g.z + mate.off; mate.moving = Math.abs(p.vz) > 0.6; mate.dist += Math.abs(nz - mate.z); mate.z = nz; mate.y = g.y; mate.face = g.face;
 }
 function lose(fell, e) {

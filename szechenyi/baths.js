@@ -7,7 +7,7 @@
    phones and landscape on wide screens (`arena`), and the camera backs away
    until all of it fits.
    ========================================================================== */
-import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, props } from "../assets/js/gfx.js?v=20261222b";
+import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, props } from "../assets/js/gfx.js?v=20261222c";
 
 const { sfx, fx, store } = window.Jam;
 const I18n = window.I18n, H3 = window.Hedgehog3D, Hedgehog = window.Hedgehog, { t } = I18n;
@@ -143,7 +143,7 @@ function spot(r, away = 0) { for (let i = 0; i < 40; i++) { const x = rnd(-0.5, 
 let time = 0, clock = 0, temp = T_START, score = 0, chain = 0, chainT = 0, got = 0, hurt = 0, next = {}, last = null, told = false;
 function wipe() { for (const list of [bubbles, ices, snows, ducks, jets, rings, drops]) { list.forEach((q) => { live.remove(q.m); if (q.mark) live.remove(q.mark); }); list.length = 0; } }
 function startGame() {
-  sfx.unlock(); sfx.click(); wipe(); layout(); Object.assign(me, { x: 0, z: 0, vx: 0, vz: 0, face: 0 }); Object.assign(mate, { x: -0.6, z: 1.4, vx: 0, vz: 0, face: 0 }); Object.assign(aim, { x: 0, z: 0 });
+  sfx.unlock(); sfx.click(); wipe(); layout(); Object.assign(me, { x: 0, z: 0, vx: 0, vz: 0, face: 0 }); Object.assign(mate, { x: -0.8, z: 1.55, vx: 0, vz: 0, face: 0 }); Object.assign(aim, { x: 0, z: 0 });
   clock = 0; temp = T_START; score = 0; chain = 0; chainT = 0; got = 0; hurt = 0; last = null; told = false; next = { bubble: 0.2, ice: 9, snow: 22, duck: 10, jet: 14 };
   ["start", "paused", "end"].forEach((id) => { $(id).hidden = true; }); $("hud").hidden = $("pause-btn").hidden = false; state = "play"; sfx.plop(); say(t("b.go"));
 }
@@ -158,7 +158,7 @@ function play(dt) {
   clock += dt; const hard = clock / ROUND; temp -= (0.3 + hard * 0.26) * dt; hurt -= dt; chainT -= dt; if (chainT <= 0) chain = 0;
   // steering
   const kx = (keys.r || 0) - (keys.l || 0), kz = (keys.d || 0) - (keys.u || 0); if (kx || kz) { const k = Math.hypot(kx, kz); aim.x = me.x + kx / k * 2.2; aim.z = me.z + kz / k * 2.2; keyed = true; } else if (keyed) { aim.x = me.x; aim.z = me.z; keyed = false; }
-  keepIn(aim, 0.8); drift(me, aim, 7.5, dt); const back = Math.hypot(mate.x - me.x, mate.z - me.z) || 1; drift(mate, back > 1.55 ? { x: me.x + (mate.x - me.x) / back * 1.5, z: me.z + (mate.z - me.z) / back * 1.5 } : mate, 7.5, dt);
+  keepIn(aim, 0.8); drift(me, aim, 7.5, dt); const back = Math.hypot(mate.x - me.x, mate.z - me.z) || 1; drift(mate, back > 1.8 ? { x: me.x + (mate.x - me.x) / back * 1.75, z: me.z + (mate.z - me.z) / back * 1.75 } : mate, 7.5, dt);
   for (const [q, r] of [[me, 0], [mate, 1]]) { for (const s of tables) { const d = Math.hypot(q.x - s.x, q.z - s.z) || 0.01, R = s.r + 0.75; if (d < R) { const nx = (q.x - s.x) / d, nz = (q.z - s.z) / d, hit = -(q.vx * nx + q.vz * nz); q.x = s.x + nx * R; q.z = s.z + nz * R; if (hit > 0) { q.vx += nx * hit * 1.5; q.vz += nz * hit * 1.5; } if (!r && s.cool <= 0 && hit > 1.5) { s.cool = 1.6; chain = 0; sfx.bonk(); say(t("b.chess")); ripple(s.x, s.z, 1.6); } } } keepIn(q, 0.8); }
   tables.forEach((s) => { s.cool -= dt; });
 
