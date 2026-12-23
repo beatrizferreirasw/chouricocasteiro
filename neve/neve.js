@@ -5,11 +5,11 @@
    player nearest the bottom / left has u > 0) and `v` across. `at()` turns that
    into the 3D scene:
      tall screen  the phone lies between the players; the camera looks straight
-                  down and everything leans towards the player it belongs to
+                  down and the hedgehogs lean back a little, so their faces show
      wide screen  the players sit side by side; ordinary view, left against right
    Tap = walk there · drag and let go = throw · best of 3 rounds of 60 s.
    ========================================================================== */
-import { THREE, stage, canvasTex, snowNormal, rounded, bake, facade, props } from "../assets/js/gfx.js?v=20261223f";
+import { THREE, stage, canvasTex, snowNormal, rounded, bake, facade, props } from "../assets/js/gfx.js?v=20261223g";
 
 const { sfx, fx, store } = window.Jam;
 const I18n = window.I18n, H3 = window.Hedgehog3D, Hedgehog = window.Hedgehog, { t } = I18n;
@@ -56,9 +56,11 @@ const COLOR = [0xff7eb6, 0xf0384a];                 // by hedgehog: her pink, hi
 const prop = await props(); await H3.load(THREE);
 let tall = null;
 const at = (o, u, v, y = 0) => (tall ? o.position.set(v, y, u) : o.position.set(-u, y, v));
-const LEAN = -1.0;
+const LEAN = -1.0, FACE = -0.5;         // how far scenery / whoever faces the other bank leans back, so the camera above sees it
 // something that stands on the snow: `own` = 1 or -1, the side it belongs to
 function stand(o, own) { o.rotation.order = "YXZ"; if (tall) o.rotation.set(LEAN, own > 0 ? 0 : Math.PI, 0); else o.rotation.set(0, 0, 0); }
+// the hedgehogs and the snowmen look across the river, at each other
+function facing(o, own) { o.rotation.order = "YXZ"; if (tall) o.rotation.set(FACE, own > 0 ? Math.PI : 0, 0); else o.rotation.set(0, own * 1.25, 0); }
 
 let place = new THREE.Group(); scene.add(place);
 const ice = canvasTex(1024, 512, (g, w, h) => {
@@ -108,10 +110,10 @@ let covers = [], balls = [], bits = [];
 // [kind, u, v] on one bank; the other bank is the same turned around, so it is always fair
 const FIELDS = [[["fir", 3.5, -2.3], ["man", 3.1, 0.5], ["fir", 4.3, 2.6]], [["man", 3.2, -2.6], ["fir", 3.4, 0], ["man", 3.2, 2.6]], [["fir", 3, -1.2], ["fir", 3.6, 2.4], ["man", 4.9, -2.9]]];
 const KIND = { fir: { r: 0.78, hp: 7, prop: "fir", k: 0.5 }, man: { r: 0.72, hp: 4, prop: "snowman", k: 0.78 } };
-function dress(c) { stand(c.m, c.s); at(c.m, c.u + (tall ? c.s * 0.55 : 0), c.v); }
+function dress(c) { const man = c.kind === "man"; (man ? facing : stand)(c.m, c.s); at(c.m, c.u + (tall ? c.s * (man ? -0.5 : 0.55) : 0), c.v); }
 function plant(n) {
   covers.forEach((c) => live.remove(c.m)); covers = [];
-  for (const s of [1, -1]) for (const [kind, u, v] of FIELDS[n % 3]) { const K = KIND[kind], m = new THREE.Group(), q = prop(K.prop); q.scale.setScalar(K.k); if (!tall && kind === "man") q.rotation.y = 0.3 * s; m.add(q); live.add(m); const c = { s, u: s * u, v: s * v, r: K.r, hp: K.hp, kind, m, shake: 0, fall: 0 }; covers.push(c); dress(c); }
+  for (const s of [1, -1]) for (const [kind, u, v] of FIELDS[n % 3]) { const K = KIND[kind], m = new THREE.Group(), q = prop(K.prop); q.scale.setScalar(K.k); m.add(q); live.add(m); const c = { s, u: s * u, v: s * v, r: K.r, hp: K.hp, kind, m, shake: 0, fall: 0 }; covers.push(c); dress(c); }
 }
 
 /* -------------------------------------------------------------- state */
@@ -227,8 +229,8 @@ function draw(dt) {
   for (const q of sides) {
     const m = models[q.idx], { g, hog } = m, busy = state === "play" || state === "count"; let pose = "stand";
     if (state === "between" || state === "end") pose = last && last.w === q.i ? "happy" : "sad"; else if (q.stun > 0) pose = "sad"; else if (q.aim != null || q.throwT > 0) pose = "jump"; else if (q.moving && busy) pose = "walk";
-    stand(g, q.s); at(g, q.u + (tall ? q.s * 0.4 : 0), q.v, tall ? 0.25 : 0); const a = q.aim ?? 0;
-    hog.rotation.y = tall ? -a * 0.35 * q.s : q.s * 0.85 - a * 0.3 * q.s; hog.rotation.x = q.throwT > 0 ? (tall ? -0.4 : 0.35) * Math.sin(q.throwT / 0.28 * Math.PI) : 0; if (q.stun > 0) g.position.x += Math.sin(time * 48) * 0.06;
+    facing(g, q.s); at(g, q.u - (tall ? q.s * 0.2 : 0), q.v, tall ? 0.12 : 0); const a = q.aim ?? 0;
+    hog.rotation.y = -a * 0.8 * q.s; hog.rotation.x = q.throwT > 0 ? 0.4 * Math.sin(q.throwT / 0.28 * Math.PI) : 0; if (q.stun > 0) g.position.x += Math.sin(time * 48) * 0.06;
     g.visible = !(q.safe > 0 && q.stun <= 0 && Math.sin(time * 26) > 0.35); m.cap.visible = q.stun > 0 && state === "play"; H3.pose(hog, pose, time + q.i * 1.7);
     at(m.base, q.u, q.v, 0.03); m.goal.visible = q.tu != null && state === "play"; if (m.goal.visible) { at(m.goal, q.tu, q.tv, 0.035); m.goal.scale.setScalar(0.3 + Math.sin(time * 9) * 0.05); }
     const show = q.aim != null && state === "play"; m.dots.forEach((d, k) => { d.visible = show; if (show) { const r = 1 + k * 0.5 + (time * 1.6 % 0.5); at(d, q.u - q.s * Math.cos(a) * r, q.v + Math.sin(a) * r, 0.06); } });

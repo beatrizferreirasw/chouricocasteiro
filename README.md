@@ -7,12 +7,12 @@ Every page is in Portuguese and English (EN/PT button in the top bar; the choice
 | Game | Folder | What it is |
 |---|---|---|
 | Corrida para o Barco | `corrida/` | side-scrolling platformer drawn in 3D (three.js) on New Year's Eve, 23:50 to midnight: Liszt Ferenc airport → Heroes' Square → Christmas market → Chain Bridge → Danube bank, then onto the boat for the countdown and fireworks. Arrows/AD + Space, or arrow buttons + jump button on phones. |
-| Guerra de Bolas de Neve | `neve/` | 3D (three.js), two players on one screen: the phone lies between them (tall screen, seen from above) or they sit side by side (wide screen). Drag and let go to throw, tap to walk; trees and snowmen give cover until they fall. Best of 3 rounds of 60 s, next hit wins on a tie. Keyboard: WASD + Space against arrows + Enter. |
-| Fala Húngaro! | `magyar/` | Travel Hungarian: flashcards with pronunciation hints and 🔊 (the browser's Hungarian voice), then a 10-question game. Thank you, you're welcome, Happy New Year, ordering a lángos or a kürtőskalács… |
 | Banca de Lángos | `langos/` | Cooking game at the Christmas market: fry the dough in the golden zone, add toppings in the order on the ticket, serve before patience runs out. 8 customers a day. |
+| Guerra de Bolas de Neve | `neve/` | 3D (three.js), two players on one screen: the phone lies between them (tall screen, seen from above) or they sit side by side (wide screen). Drag and let go to throw, tap to walk; trees and snowmen give cover until they fall. Best of 3 rounds of 60 s, next hit wins on a tie. Keyboard: WASD + Space against arrows + Enter. |
 | Zoo Café | `zoocafe/` | Inspired by the real Zoo Café: seven animals peek out of baskets, cups and sofas; tap the one a guest asks for (in Hungarian) and it goes to their table. 75 seconds, streaks, cake thieves, a chameleon that blends in. |
-| Quiz de Budapeste | `quiz/` | 10 random questions from `quiz/questions.js` (36 in the bank), 20 s each, with a fun fact after each answer. |
 | Banhos Széchenyi | `szechenyi/` | 3D (three.js): 90 seconds on swim rings in the outdoor thermal pool. Bubbles keep the hedgehogs warm and chain into a multiplier; ice and snowballs cool them; the chess players are obstacles. Drag, mouse or arrows. |
+| Fala Húngaro! | `magyar/` | Travel Hungarian: flashcards with pronunciation hints and 🔊 (the browser's Hungarian voice), then a 10-question game. Thank you, you're welcome, Happy New Year, ordering a lángos or a kürtőskalács… |
+| Quiz de Budapeste | `quiz/` | 10 random questions from `quiz/questions.js` (36 in the bank), 20 s each, with a fun fact after each answer. |
 
 ## Structure
 
@@ -59,4 +59,4 @@ All the art is made by scripts, so it can be changed and rendered again (needs B
 
 Example: `blender -b --factory-startup -P tools/food.py -- /tmp/out toppings`
 
-After changing any script, stylesheet, picture or model, replace the `?v=20261223f` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css`, `zoocafe/zoocafe.css` and `index.html`), so returning visitors do not mix old and new files.
+After changing any script, stylesheet, picture or model, replace the `?v=20261223g` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css`, `zoocafe/zoocafe.css` and `index.html`), so returning visitors do not mix old and new files.

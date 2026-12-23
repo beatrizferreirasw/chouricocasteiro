@@ -4,6 +4,7 @@ body { overflow: hidden; position: fixed; inset: 0; background: #0b1230; touch-a
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; pointer-events: none; }
 .topbar > * { pointer-events: auto; }
+body:not(.playing) .side { visibility: hidden; }
 body.playing .topbar { display: none; }        /* nothing to touch by accident; it is back when the game is paused */
 
 /* each player reads their own half; on a phone lying between them the far half is upside down */

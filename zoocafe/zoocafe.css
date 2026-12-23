@@ -21,7 +21,7 @@ body {
 
 .room {
   position: relative; width: max(var(--w), 250px); aspect-ratio: 5 / 6; border-radius: 20px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none;
-  background: #3f7f74 url(../assets/img/zoocafe/room.webp?v=20261223f) 50% 50% / 100% 100%;
+  background: #3f7f74 url(../assets/img/zoocafe/room.webp?v=20261223g) 50% 50% / 100% 100%;
   box-shadow: 0 0 0 4px #4a2a17, 0 0 0 6px rgba(255, 210, 140, .25), 0 20px 40px -16px #000;
 }
 .sign { position: absolute; left: 48.5%; top: 24%; transform: translateX(-50%) rotate(-3deg); padding: 1px 9px 0; border-radius: 9px; background: linear-gradient(180deg, #3a2213, #24140a); border: 2px dotted #ffd977; box-shadow: 0 0 12px rgba(255, 190, 80, .6), 0 5px 9px rgba(0, 0, 0, .5); }
