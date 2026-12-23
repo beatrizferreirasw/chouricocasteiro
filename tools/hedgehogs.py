@@ -39,37 +39,34 @@ def mesh_of(f, lo, hi, vox):
     if (np.einsum("ij,ij->i", fn, grad(f, v[q].mean(1)))).sum() < 0: q = q[:, ::-1]
     return v, np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
 
-# Proportions measured on the reference portraits: a wide ball standing on four paws, ears at the sides, eyes far apart.
-EX, EY, NY = .176, .730, .606                                         # eyes and nose
-def smile_y(x): u = np.abs(x) / .165; return .516 + .060 * u ** 2.1 + .008 * np.exp(-(u / .14) ** 2)
+# Cartoon proportions: a big head on a small pear body, standing up; big close eyes, a short snout, stubby arms and round feet.
+EX, EY, NY = .152, .790, .715                                         # eyes and nose
+MW = .070                                                             # half the smile
+def smile_y(x): u = np.abs(x) / MW; return .618 + .030 * u ** 1.8
 def skin(p):
     m = p.copy(); m[..., 0] = np.abs(m[..., 0])                      # both sides at once
-    d = ell(p, (0, .57, -.13), (.470, .470, .385)); d = join(d, ell(p, (0, .405, -.02), (.450, .310, .375)), .10); d = join(d, ell(p, (0, .690, .06), (.385, .300, .325)), .06)
-    d = join(d, ell(m, (.215, .585, .19), (.180, .165, .170)), .07); d = join(d, ell(p, (0, .600, .37), (.180, .110, .14)), .10); d = join(d, ell(p, (0, .600, .465), (.092, .066, .075)), .06)
-    d = join(d, ell(p, (0, .500, .35), (.125, .048, .10)), .05)
-    d = join(d, ell(m, (.195, .32, .28), (.085, .12, .11)), .06); d = join(d, ell(m, (.27, .21, .02), (.155, .135, .22)), .08)
-    d = cut(d, ell(m, (EX, EY, .415), (.066, .066, .06)), .03)
-    s = np.abs(p[..., 0]); groove = np.hypot(p[..., 1] - smile_y(p[..., 0]), np.maximum(0, s - .165)) - .003
-    return np.where((p[..., 2] > .2) & (p[..., 1] > .42) & (p[..., 1] < .66), cut(d, np.maximum(groove, np.abs(d) - .012), .016), d)
+    d = ell(p, (0, .335, -.03), (.315, .325, .285)); d = join(d, ell(p, (0, .770, -.02), (.385, .320, .320)), .10)
+    d = join(d, ell(m, (.180, .665, .160), (.170, .135, .150)), .07); d = join(d, ell(p, (0, .690, .265), (.120, .085, .125)), .07); d = join(d, ell(p, (0, .625, .225), (.085, .055, .080)), .05)
+    d = join(d, ell(m, (.135, .070, .0), (.120, .085, .150)), .06)
+    return cut(d, ell(m, (EX, EY, .345), (.070, .082, .060)), .03)
 def front(f, x, y, z0=.7):                                            # where a line from the front meets the shape
     p = np.stack([np.broadcast_to(x, np.shape(y)).astype(float), np.asarray(y, float), np.full(np.shape(y), z0)], -1).reshape(-1, 3)
     for _ in range(80): p[:, 2] -= f(p) * .6
     return p
 def ear(p):                                                           # its own space: cup opening to +z
-    return cut(ell(p, (0, .10, 0), (.108, .138, .045)), ell(p, (0, .105, .05), (.088, .116, .055)), .02)
+    return cut(ell(p, (0, .075, 0), (.098, .100, .046)), ell(p, (0, .080, .052), (.068, .070, .050)), .02)
 def paw(p, foot):
     if foot:
-        d = join(ell(p, (0, .0, -.01), (.066, .052, .10)), ell(p, (0, -.018, .055), (.070, .034, .065)), .04); gy, z0, w = -.024, .09, .031
-    else:
-        d = join(cap(p, (0, .03, -.05), (-.022, -.235, .075), .092, .050), ell(p, (-.025, -.300, .105), (.060, .034, .068)), .045); gy, z0, w = -.309, .13, .028
-    for k in range(5 if not foot else 4): x = (k - (2 if not foot else 1.5)) * w - (0 if foot else .025); q = x + (0 if foot else .025); d = join(d, cap(p, (q * .8 + x - q, gy, z0), (q * 1.2 + x - q, gy - .013, z0 + .062 - abs(q) * .42), .0185, .0155), .010)
-    return np.maximum(d, (-.0550 if foot else -.340) - p[..., 1])
-def nose(p):
-    m = p.copy(); m[..., 0] = np.abs(m[..., 0]); d = join(ell(p, (0, .006, 0), (.061, .040, .040)), ell(p, (0, -.020, .0), (.036, .026, .030)), .025)
-    return cut(d, cap(m, (.026, -.008, .046), (.050, -.002, .024), .0095, .006), .008)
+        d = ell(p, (0, -.004, .045), (.088, .056, .125))
+        for k in (-1, 0, 1): d = join(d, ell(p, (k * .048, -.010, .140 - abs(k) * .014), (.031, .034, .034)), .012)
+        return np.maximum(d, -.048 - p[..., 1])
+    d = join(cap(p, (0, .0, -.02), (-.055, -.125, .090), .072, .056), ell(p, (-.066, -.150, .112), (.062, .056, .056)), .03)
+    for k in (-1, 0, 1): d = join(d, ell(p, (-.070 + k * .033, -.190 + abs(k) * .008, .128), (.021, .027, .024)), .010)
+    return d
+def nose(p): return join(ell(p, (0, .006, 0), (.060, .040, .040)), ell(p, (0, -.016, 0), (.036, .030, .032)), .03)
 
 # ------------------------------------------------------------------ bones, shared with hedgehog3d.js
-BONES = [("root", -1, (0, 0, 0)), ("body", 0, (0, 0, 0)), ("head", 1, (0, .46, 0)), ("arm0", 1, (-.205, .34, .31)), ("arm1", 1, (.205, .34, .31)), ("eye0", 2, (-EX, EY, .33)), ("eye1", 2, (EX, EY, .33)), ("foot0", 0, (-.325, .055, .06)), ("foot1", 0, (.325, .055, .06))]
+BONES = [("root", -1, (0, 0, 0)), ("body", 0, (0, 0, 0)), ("head", 1, (0, .52, 0)), ("arm0", 1, (-.250, .465, .130)), ("arm1", 1, (.250, .465, .130)), ("eye0", 2, (-EX, EY, .28)), ("eye1", 2, (EX, EY, .28)), ("foot0", 0, (-.150, .048, .085)), ("foot1", 0, (.150, .048, .085))]
 PIV = [A(*b[2]) for b in BONES]
 def rot(x, y, z):
     cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
@@ -90,23 +87,22 @@ def posed(M, v, J, W, vec=False):
     for k in range(2):
         for b in np.unique(J[:, k]): s = J[:, k] == b; R, t = M[b]; o[s] += (v[s] @ R.T + (0 if vec else t)) * W[s, k][:, None]
     return o
-def head_w(p): n = len(p); w = sm(.40, .62, p[:, 1] + .25 * (p[:, 2] - .2)); return np.tile([1, 2], (n, 1)), np.stack([1 - w, w], 1)
+def head_w(p): n = len(p); w = sm(.44, .60, p[:, 1]); return np.tile([1, 2], (n, 1)), np.stack([1 - w, w], 1)
 def one(b): return lambda p: (np.tile([b, b], (len(p), 1)), np.tile([1., 0.], (len(p), 1)))
 
 # ------------------------------------------------------------------ colours
-CREAM, PALE, MAUVE, BLUSH, UNDER, TAN = lin(0xf5e0bc), lin(0xfff2dc), lin(0x86625a), lin(0xdba584), lin(0x3a2418), lin(0xb88f78)
-def hairline(p): return -.005 + .37 * sm(.815, .955, p[:, 1] + .55 * p[:, 0] ** 2) - .10 * sm(.30, .08, p[:, 1]) + .016 * np.sin(p[:, 0] * 31 + p[:, 1] * 19) - p[:, 2]     # > 0: quills
+CREAM, PALE, PEACH, BLUSH, UNDER, LINE = lin(0xffdcae), lin(0xfff1d9), lin(0xf2b184), lin(0xff8f86), lin(0x5b3420), lin(0x5a2e20)
+def hairline(p):                                                      # > 0: quills. A hood with a soft peak over the forehead
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]; back = .015 - .07 * sm(.50, .30, y) - .10 * sm(.22, .06, y)
+    return back + .40 * sm(.885, 1.02, y + .30 * x ** 2 + .055 * np.exp(-(x / .085) ** 2)) - z
 def coat(p, dark=True):
-    ax = np.abs(p[:, 0]); y, z = p[:, 1], p[:, 2]; c = np.tile(CREAM, (len(p), 1)); h = sm(.42, .52, y) * (z > 0)
-    c = mix(c, PALE, sm(.72, .88, y) * h * .8); c = mix(c, PALE, sm(.05, .30, z) * (1 - h) * .5)
-    c = mix(c, BLUSH, h * .55 * (1 - sm(.02, .11, np.hypot(ax - .265, (y - .625) * 1.2))))
-    c = mix(c, TAN, h * .55 * (1 - sm(.05, .125, np.hypot(ax - .16, (y - .715) * .95))))
-    c = mix(c, mix(TAN, MAUVE, .35), h * .62 * (1 - sm(.05, .15, np.hypot(ax * .8, (y - .69) * .95))))
-    c = mix(c, MAUVE, h * .95 * (1 - sm(.095, .195, np.hypot(ax * .92, (y - NY + .01) * 1.35) + .10 * sm(.30, .18, z))))
-    c = mix(c, MAUVE * .62, h * .85 * (1 - sm(.050, .088, np.hypot(ax - EX, y - EY))))
-    c = mix(c, PALE, h * .35 * (1 - sm(.01, .04, np.abs(y - .485))) * (1 - sm(.05, .16, ax)))
-    c = mix(c, TAN, .45 * sm(.14, .03, y))
-    return mix(c, UNDER, sm(-.03, .03, hairline(p))) if dark else c
+    ax = np.abs(p[:, 0]); y, z = p[:, 1], p[:, 2]; c = np.tile(CREAM, (len(p), 1)); f = (z > 0) * 1.
+    c = mix(c, PALE, f * sm(.21, .12, np.hypot(ax, (y - .34) * .80)))                                   # tummy
+    c = mix(c, PALE, f * sm(.17, .09, np.hypot(ax, (y - .655) * 1.25)))                                 # muzzle
+    c = mix(c, PALE, f * .8 * sm(.135, .095, np.hypot(ax - EX, (y - EY) * .85)))
+    c = mix(c, BLUSH, f * .62 * sm(.085, .025, np.hypot(ax - .262, (y - .672) * 1.25)))
+    c = mix(c, PEACH, .7 * sm(.12, .03, y))
+    return mix(c, UNDER, sm(-.025, .025, hairline(p))) if dark else c
 # ------------------------------------------------------------------ parts
 rng = np.random.default_rng(7)
 class Part:
@@ -153,25 +149,22 @@ def bow(w, h, col, dots, place, bones, n):
             i = np.arange(n * n).reshape(n, n); a, b, d, e = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel(); f = np.concatenate([np.stack([a, b, d], 1), np.stack([a, d, e], 1)]); P.append(Part("cloth", place(p), f if s * face > 0 else f[:, ::-1], c, bones))
     v, f = sphere((0, 0, 0), (1, 1, 1), 20, 14); v = np.sign(v) * np.abs(v) ** .7 * A(w * .17, h * .44, w * .22); P.append(Part("cloth", place(v), f, col * .92, bones)); return P
 
-QT = np.array([0, .14, .28, .56, .68, 1.]); QR = np.array([.8, 1, 1, .92, .78, .03])
+QT = np.array([0, .18, .42, .66, .86, 1.]); QR = np.array([.80, 1, .92, .70, .40, .07])
 def quills(base, d, L, r, shade, sides, bones):
     n = len(base); d = unit(d); u = unit(np.cross(d, A(.3, .2, 1))); w = np.cross(d, u); a = np.arange(sides) / sides * 2 * np.pi; k = len(QT)
     ring = np.cos(a)[:, None, None] * u[None] + np.sin(a)[:, None, None] * w[None]                        # sides, n, 3
     v = base[:, None, None] + d[:, None, None] * (L[:, None] * QT)[:, :, None, None] + (r[:, None] * QR)[:, :, None, None] * ring.transpose(1, 0, 2)[:, None]
-    nn = unit(.65 * np.broadcast_to(ring.transpose(1, 0, 2)[:, None], v.shape) + .5 * d[:, None, None]); band = np.array([0x9a744e, 0x6a462c, 0x30190f, 0x3e2417, 0xd8bd98, 0xfdf0d6]); c = np.array([lin(x) for x in band])[None] * shade[:, None, None]
+    nn = unit(.65 * np.broadcast_to(ring.transpose(1, 0, 2)[:, None], v.shape) + .5 * d[:, None, None]); band = np.array([0x3f2116, 0x5d3422, 0x7d4a2d, 0xad7143, 0xf3cf98, 0xfff0d0]); c = np.array([lin(x) for x in band])[None] * shade[:, None, None]
     i = np.arange((k - 1) * sides).reshape(k - 1, sides); j = np.roll(i, -1, 1); f = np.concatenate([np.stack([i, j, i + sides], -1).reshape(-1, 3), np.stack([j, j + sides, i + sides], -1).reshape(-1, 3)])
     P = Part("soft", v.reshape(-1, 3), (f[None] + (np.arange(n) * k * sides)[:, None, None]).reshape(-1, 3), np.repeat(c, sides, 1).reshape(-1, 3), bones, nn.reshape(-1, 3)); J, W = bones(base); P.J, P.W = np.repeat(J, k * sides, 0), np.repeat(W, k * sides, 0); return P
 
-def fur_field(p, n):                                                  # direction and length of the coat
-    h = sm(.44, .56, p[:, 1]) * (p[:, 2] > -.05); face = p - A(0, NY + .01, .50); face[:, 2] *= .7; down = np.tile(A(0, -1, .12), (len(p), 1)); down[:, 0] += p[:, 0] * 1.1
-    fl = mix(down, unit(face) + A(0, .06, 0), h); fl -= n * np.einsum("ij,ij->i", fl, n)[:, None]; fl = unit(fl); q = p * 19
-    fl = fl + .24 * np.stack([np.sin(q[:, 1] + 2 * np.sin(q[:, 0] * .7)), np.sin(q[:, 0] * 1.3 + q[:, 2]), np.sin(q[:, 1] * .9 + q[:, 0])], -1) + rng.normal(0, .17, p.shape)
-    near = np.hypot(p[:, 0] * .85, (p[:, 1] - NY) * 1.25) + .5 * np.maximum(0, .34 - p[:, 2]); eye = np.hypot(np.abs(p[:, 0]) - EX, p[:, 1] - EY)
-    L = np.where(h > .5, .015 + .085 * sm(.10, .34, near), .098); L = L * (.34 + .66 * sm(.055, .13, eye)) * np.where(h > .5, .25 + .75 * sm(.012, .06, np.abs(p[:, 1] - smile_y(p[:, 0])) + np.maximum(0, np.abs(p[:, 0]) - .165)), 1)
-    return unit(fl * .9 + n * .62), L * (1 - .5 * sm(.30, .12, p[:, 1])) * rng.uniform(.6, 1.2, len(p)) * np.where(rng.random(len(p)) < .05, 1.35, 1)
+def fur_field(p, n):                                                  # a short plush coat
+    down = np.tile(A(0, -1, .10), (len(p), 1)); down[:, 0] += p[:, 0] * 1.1; face = unit(p - A(0, NY, .40)); fl = mix(down, face, sm(.52, .62, p[:, 1])); fl -= n * np.einsum("ij,ij->i", fl, n)[:, None]
+    eye = np.hypot(np.abs(p[:, 0]) - EX, p[:, 1] - EY); near = np.hypot(p[:, 0], p[:, 1] - .68)
+    return unit(unit(fl) * .8 + n * .7 + rng.normal(0, .16, p.shape)), (.010 + .020 * sm(.08, .26, near)) * (.4 + .6 * sm(.08, .14, eye)) * rng.uniform(.6, 1.2, len(p))
 def fur_ok(p, i=0):
-    eye = np.hypot(np.abs(p[:, 0]) - EX, p[:, 1] - EY); ns = np.hypot(p[:, 0], p[:, 1] - NY); lip = p[:, 1] - smile_y(p[:, 0])
-    return (hairline(p) < .03) & ~((p[:, 2] > .2) & (eye < .056)) & ~((p[:, 2] > .4) & (ns < .052)) & ~((p[:, 2] > .2) & (np.abs(p[:, 0]) < .165) & (lip > -.004) & (lip < .008))
+    eye = np.hypot(np.abs(p[:, 0]) - EX, (p[:, 1] - EY) * .88); ns = np.hypot(p[:, 0], p[:, 1] - NY); f = p[:, 2] > .15
+    return (hairline(p) < .02) & ~(f & (eye < .076)) & ~(f & (ns < .050)) & ~(f & (np.abs(p[:, 0]) < MW + .01) & (np.abs(p[:, 1] - smile_y(p[:, 0])) < .006))
 def clump(pts, L, amount):                                            # tips lean together, so the coat falls in locks
     m = len(pts); g = np.flatnonzero(rng.random(m) < 1 / 26); kd = KDTree(len(g))
     for a, b in enumerate(g): kd.insert(pts[b, 0], a)
@@ -181,51 +174,52 @@ def clump(pts, L, amount):                                            # tips lea
 def build(i, fine):
     """list of parts + list of strand sets (points n×k×3, colours, bones, radius)"""
     P, H = [], []; vox = .011 if fine else .0165
-    v, f = mesh_of(skin, (-.54, -.06, -.56), (.54, 1.08, .62), vox); S = Part("soft", v, f, coat(v), head_w, grad(skin, v)); P.append(S)
-    # quills
-    q = thin((lambda p: p[(hairline(p) > .0) & (p[:, 1] > .13) & (grad(skin, p)[:, 1] > -.55) & (np.linalg.norm((np.abs(p) * A(1, 1, 0) + p * A(0, 0, 1) - A(.325, .84, .14)) * A(1, .8, 1), axis=1) > .12)])(scatter(v, f, 60000, skin)), .0195 if fine else .030); n = grad(skin, q); e = hairline(q)
-    cl = np.stack([np.sin(q[:, 1] * 27 + 3 * np.sin(q[:, 0] * 11)), np.sin(q[:, 0] * 29 + q[:, 2] * 17), np.sin(q[:, 2] * 25 + q[:, 1] * 13)], -1); up = sm(.78, .95, q[:, 1]) * sm(-.35, .1, q[:, 2]); d = n * (.95 - .30 * up)[:, None] + A(0, .16, -.02) + A(0, .42, 0) * up[:, None] + A(0, -.28, 0) * sm(.6, .2, q[:, 1])[:, None] + cl * .26 + rng.normal(0, .15, q.shape)
-    P.append(quills(q - n * .012, d, (.105 + .075 * sm(0, .16, e) + .035 * up * sm(.0, .12, e)) * rng.uniform(.8, 1.18, len(q)), np.full(len(q), .0084 if fine else .0118) * rng.uniform(.85, 1.15, len(q)), rng.uniform(.62, 1.10, len(q)), 8 if fine else 3, head_w))
-    # coat
-    def strands(p, n, d, L, c, bones, r, k=5):
-        t = np.linspace(0, 1, k)[None, :, None]; pts = p[:, None] - n[:, None] * .004 + d[:, None] * L[:, None, None] * t + (A(0, -.22, 0) - n[:, None] * .12) * L[:, None, None] * t * t; J, W = bones(p); pts = clump(pts, L, .75) if fine else pts; H.append((pts, c, J, W, r, n, L))
-    p = scatter(v, f, 480000 if fine else 15000, skin); p = p[fur_ok(p) & ~((i == 1) & (np.abs(p[:, 0]) < .15) & (np.abs(p[:, 1] - .40) < .055) & (p[:, 2] > 0))]; n = grad(skin, p); d, L = fur_field(p, n); under = L.copy(); c = coat(p, False) * rng.uniform(.80, 1.14, (len(p), 1)); mz = 1 - sm(.12, .20, np.hypot(p[:, 0] * .85, (p[:, 1] - NY) * 1.25)); c = c * (1 + mz * (p[:, 2] > .2) * rng.uniform(-.25, .55, len(p)))[:, None]; c = mix(c, TAN * .8, (rng.random(len(p)) < .12) * .5); strands(p, n, d, L, c, head_w, .00095)
+    v, f = mesh_of(skin, (-.52, -.06, -.50), (.52, 1.16, .52), vox); S = Part("soft", v, f, coat(v), head_w, grad(skin, v)); P.append(S)
+    # quills: few, fat and soft, in rows that lean back
+    EARS = lambda p: np.linalg.norm((np.abs(p) * A(1, 1, 0) + p * A(0, 0, 1) - A(.285, 1.03, .06)) * A(1, .9, .9), axis=1) > .105
+    BOW = lambda p: (i == 1) | (np.linalg.norm((p - A(.205, 1.05, .17)) * A(.75, 1, 1), axis=1) > .105)
+    q = thin((lambda p: p[(hairline(p) > .0) & (p[:, 1] > .11) & (grad(skin, p)[:, 1] > -.70) & EARS(p) & BOW(p)])(scatter(v, f, 40000, skin)), .052 if fine else .056); n = grad(skin, q); e = hairline(q); up = sm(.80, 1.05, q[:, 1])
+    d = n + A(0, .10, -.18) + A(0, .22, -.16) * up[:, None] + A(0, -.22, 0) * sm(.55, .2, q[:, 1])[:, None] + rng.normal(0, .07, q.shape)
+    P.append(quills(q - n * .02, d, (.125 + .055 * sm(0, .16, e)) * (1 - .25 * sm(.35, .12, q[:, 1])) * rng.uniform(.9, 1.1, len(q)), np.full(len(q), .0335) * rng.uniform(.92, 1.08, len(q)), rng.uniform(.88, 1.10, len(q)), 14 if fine else 7, head_w))
+    def strands(p, n, d, L, c, bones, r, k=4):
+        t = np.linspace(0, 1, k)[None, :, None]; pts = p[:, None] - n[:, None] * .003 + d[:, None] * L[:, None, None] * t; J, W = bones(p); H.append((clump(pts, L, .35), c, J, W, r, n, L))
+    if fine: p = scatter(v, f, 230000, skin); p = p[fur_ok(p)]; n = grad(skin, p); d, L = fur_field(p, n); strands(p, n, d, L, coat(p, False) * rng.uniform(.90, 1.08, (len(p), 1)), head_w, .0010)
     # ears
     for s in (-1, 1):
-        R = rot(-.05, s * .24, -s * .30); o = A(s * .322, .785, .140); ev, ef = mesh_of(ear, (-.14, -.06, -.08), (.14, .27, .08), .006 if fine else .011); inner = (ev[:, 2] > .001) & (np.hypot(ev[:, 0] / .088, (ev[:, 1] - .10) / .116) < 1); n = grad(ear, ev); c = mix(np.tile(lin(0x70493f), (len(ev), 1)), lin(0x7d584b), inner * 1.); c = mix(c, lin(0x6a483d), inner * (1 - sm(.0, .07, ev[:, 1])) * .8)
-        P.append(Part("soft", ev @ R.T + o, ef, c, one(2), n @ R.T))
-        if fine: p = scatter(ev, ef, 9000, ear); n = grad(ear, p); strands(p @ R.T + o, n @ R.T, unit(n * .5 + A(0, .8, 0) + rng.normal(0, .25, p.shape)) @ R.T, rng.uniform(.006, .015, len(p)), np.tile(lin(0x6e4c40), (len(p), 1)) * rng.uniform(.8, 1.2, (len(p), 1)), one(2), .0008)
-    # paws
-    PINK, NAIL = lin(0xa9776b), lin(0xd9b8a4)
+        R = rot(-.05, s * .30, -s * .42); o = A(s * .262, .985, .055); ev, ef = mesh_of(ear, (-.13, -.05, -.08), (.13, .20, .08), .006 if fine else .011); n = grad(ear, ev); inner = sm(.080, .062, np.hypot(ev[:, 0], ev[:, 1] - .080)) * (ev[:, 2] > .0)
+        P.append(Part("soft", ev @ R.T + o, ef, mix(np.tile(lin(0xc98a5e), (len(ev), 1)), lin(0xff9f94), inner), one(2), n @ R.T))
+        if fine: p = scatter(ev, ef, 9000, ear); n = grad(ear, p); inn = (np.hypot(p[:, 0], p[:, 1] - .08) < .072) & (p[:, 2] > 0); p, n = p[~inn], n[~inn]; strands(p @ R.T + o, n @ R.T, unit(n * .6 + A(0, .8, 0) + rng.normal(0, .2, p.shape)) @ R.T, rng.uniform(.008, .016, len(p)), np.tile(lin(0xd1925f), (len(p), 1)) * rng.uniform(.88, 1.12, (len(p), 1)), one(2), .0009)
+    # arms and feet
     for s in (-1, 1):
-        F = A(s, 1, 1); b = 4 if s > 0 else 3; fn = lambda p: paw(p, False); av, af = mesh_of(fn, (-.17, -.36, -.17), (.17, .15, .24), .0055 if fine else .0105); n = grad(fn, av); c = mix(mix(np.tile(CREAM, (len(av), 1)), MAUVE * 1.25, sm(.02, -.14, av[:, 1])), PINK, sm(-.22, -.29, av[:, 1]))
-        P.append(Part("soft", av * F + PIV[b], af if s > 0 else af[:, ::-1], c, one(b), n * F))
-        for k in range(5): q = (k - 2) * .028; tv, tf = tube(A(q * 1.2 - .025, -.318, .200 - abs(q) * .42) + A(q * 1.5, -.35, 1) * np.linspace(0, .022, 5)[:, None], np.linspace(.0074, .0012, 5), 6); P.append(Part("cloth", tv * F + PIV[b], tf if s > 0 else tf[:, ::-1], NAIL, one(b)))
-        p = scatter(av, af, 46000 if fine else 1300, fn); p = p[p[:, 1] > -.295]; far = sm(-.02, -.27, p[:, 1]); n = grad(fn, p); dn = A(0, -1, .25); dn = dn - n * (n @ dn)[:, None]; c = mix(np.tile(CREAM, (len(p), 1)), mix(TAN, MAUVE, .4) * 1.1, sm(.03, -.15, p[:, 1]) * .92) * rng.uniform(.82, 1.12, (len(p), 1)); strands(p * F + PIV[b], n * F, unit(unit(dn) + n * .32 + rng.normal(0, .16, p.shape)) * F, (.078 - .052 * far) * rng.uniform(.6, 1.2, len(p)), c, one(b), .0011)
-        b = 8 if s > 0 else 7; fn2 = lambda p: paw(p, True); fv, ff = mesh_of(fn2, (-.14, -.08, -.14), (.14, .08, .20), .006 if fine else .0115); Y = rot(0, .42, 0); place = lambda p: p @ Y.T * F + PIV[b]; P.append(Part("soft", place(fv), ff if s > 0 else ff[:, ::-1], mix(np.tile(PINK, (len(fv), 1)), MAUVE, sm(.0, .05, fv[:, 1]) * .4), one(b), (grad(fn2, fv) @ Y.T) * F))
-        for k in range(4): q = (k - 1.5) * .031; tv, tf = tube(A(q * 1.2, -.034, .160 - abs(q) * .42) + A(q * 1.5, -.35, 1) * np.linspace(0, .022, 5)[:, None], np.linspace(.0070, .001, 5), 6); P.append(Part("cloth", place(tv), tf if s > 0 else tf[:, ::-1], NAIL, one(b)))
-    # eyes, nose, mouth, whiskers
-    r = .049 if i else .056
+        F = A(s, 1, 1); b = 4 if s > 0 else 3; fn = lambda p: paw(p, False); av, af = mesh_of(fn, (-.19, -.26, -.13), (.12, .12, .21), .0055 if fine else .0105); n = grad(fn, av); far = lambda q: sm(-.085, -.150, q[:, 1]); ac = lambda q: mix(np.tile(CREAM, (len(q), 1)), PEACH, far(q))
+        P.append(Part("soft", av * F + PIV[b], af if s > 0 else af[:, ::-1], ac(av), one(b), n * F))
+        if fine: p = scatter(av, af, 22000, fn); p = p[p[:, 1] > -.165]; n = grad(fn, p); dn = A(-.3, -1, .4); dn = dn - n * (n @ dn)[:, None]; strands(p * F + PIV[b], n * F, unit(unit(dn) + n * .6 + rng.normal(0, .14, p.shape)) * F, .020 * (1 - .6 * far(p)) * rng.uniform(.6, 1.2, len(p)), ac(p) * rng.uniform(.90, 1.08, (len(p), 1)), one(b), .0010)
+        b = 8 if s > 0 else 7; fn2 = lambda p: paw(p, True); fv, ff = mesh_of(fn2, (-.13, -.08, -.12), (.13, .09, .21), .006 if fine else .0115); Y = rot(0, .26, 0); P.append(Part("soft", fv @ Y.T * F + PIV[b], ff if s > 0 else ff[:, ::-1], np.tile(PEACH, (len(fv), 1)), one(b), (grad(fn2, fv) @ Y.T) * F))
+    # eyes: big, dark and wet, with a warm glow below and two lights
+    r = .080
     for s in (-1, 1):
-        b = 6 if s > 0 else 5; c = PIV[b] * A(1, 1, 0) + A(0, 0, front(skin, s * EX, EY)[0, 2] + .006 - r * .22); R = rot(-.05, s * .22, 0); ev, ef = sphere((0, 0, 0), (r, r, r), 40 if fine else 22, 28 if fine else 16, rot(math.pi / 2, 0, 0)); look = unit(A(-s * (.10 if i else .30), .02, 1)); g = np.arccos(np.clip(unit(ev) @ look, -1, 1)); col = mix(np.tile(lin(0x050304), (len(ev), 1)), lin(0x2a130b), sm(.50, .66, g)); col = mix(col, lin(0x120808), sm(.86, .96, g)); col = mix(col, lin(0xf4ece6), sm(*((1.08, 1.13) if i else (1.0, 1.05)), g)); P.append(Part("gloss", ev @ R.T + c, ef, col, one(b)))
-        for (dx, dy, z) in ((.012, .020, .0085), (-.014, -.018, .0035)): h = unit(A(dx, dy, .052)) * r * 1.0; P.append(Part("light", *[(sphere(h @ R.T + c, (z, z * 1.12, z * .45), 12, 8))[k] for k in (0, 1)], A(1, 1, 1), one(b)))
-        a = np.linspace(-.35, np.pi + .35, 26); lid = np.stack([np.cos(a) * r * 1.03, np.sin(a) * r * 1.0, np.full(26, .022) - .012 * np.cos(a) ** 2], -1); P.append(Part("soft", *tube(lid @ R.T + c, .0062 * np.sin(np.linspace(.25, np.pi - .25, 26)), 6), MAUVE * .42, one(2)))
+        b = 6 if s > 0 else 5; c = PIV[b] * A(1, 1, 0) + A(0, 0, front(skin, s * EX, EY)[0, 2] - .030); R = rot(-.02, s * .26, 0); sh = A(.90, 1.10, .62); ev, ef = sphere((0, 0, 0), (r, r, r), 44 if fine else 26, 30 if fine else 18, rot(math.pi / 2, 0, 0)); u = unit(ev)
+        col = mix(np.tile(lin(0x0d0607), (len(ev), 1)), lin(0x7a3b1c), sm(-.18, -.72, u[:, 1]) * sm(.30, .62, u[:, 2]) * .9); P.append(Part("gloss", ev * sh @ R.T + c, ef, col, one(b)))
+        for (dx, dy, z) in ((-.027, .034, .0245), (.022, -.022, .0115)): h = unit(A(dx, dy, .058)) * r * sh * 1.0; w, wf = sphere((0, 0, 0), (z, z * 1.15, z * .35), 16, 10); P.append(Part("light", (w + h) @ R.T + c, wf, A(1, 1, 1), one(b)))
+        a = np.linspace(.25, np.pi - .25, 24); lid = np.stack([np.cos(a) * r * .97, np.sin(a) * r * 1.17, np.full(24, .012)], -1); P.append(Part("soft", *tube(lid @ R.T + c, .0085 * np.sin(np.linspace(.2, np.pi - .2, 24)) + .001, 7), LINE * .6, one(b)))
         if not i:
-            for k in range(8): a = np.pi / 2 - s * (.12 + k * .15); l = .017 + .012 * math.sin(k / 7 * 2.4); o = A(math.cos(a) * r * .98, math.sin(a) * r * .95, .030); d = A(math.cos(a) * .75 + s * .25, math.sin(a) * .75, .75); u = np.linspace(0, 1, 7)[:, None]; P.append(Part("soft", *tube((o + d * l * u + A(s * .1, .55, -.35) * l * u * u) @ R.T + c, np.linspace(.0030, .0005, 7), 4), lin(0x120b0b), one(b)))
-    nv, nf = mesh_of(nose, (-.08, -.06, -.06), (.08, .06, .06), .004 if fine else .0075); z = front(skin, 0., NY)[0, 2]; P.append(Part("nose", nv + A(0, NY, z - .006), nf, mix(np.tile(lin(0x3d2b2b), (len(nv), 1)), lin(0x0c0707), (1 - sm(.007, .013, np.hypot(np.abs(nv[:, 0]) - .028, nv[:, 1] + .006))) * (nv[:, 2] > .012)), one(2), grad(nose, nv)))
-    x = np.linspace(-.165, .165, 45); m = front(skin, x, smile_y(x)); m[:, 2] += .007 + .010 * (np.abs(x) / .165) ** 1.5; P.append(Part("soft", *tube(m, .0030 * (1 - np.abs(x / .167) ** 3) + .0008, 6), lin(0x4a2a26), head_w))
-    phil = np.linspace(smile_y(0.) + .002, NY - .03, 8); m = front(skin, 0., phil); P.append(Part("soft", *tube(m, .0022, 5), lin(0x4a2c28), head_w))
-    for s in (-1, 1):
-        for k in range(5): o = front(skin, s * (.105 + .014 * (k % 2)), .610 - k * .013)[0]; l = .20 + .03 * ((k * 7) % 3); d = unit(A(s * 1, .20 - k * .20, .30)); u = np.linspace(0, 1, 10)[:, None]; P.append(Part("soft", *tube(o + d * l * u + A(0, -.09, -.10) * u * u, np.linspace(.0011, .0004, 10), 4), lin(0x4a3630), one(2)))
+            for k in range(3): a = np.pi / 2 - s * (.62 + k * .33); o = A(math.cos(a) * r * .95, math.sin(a) * r * 1.13, .012); d = A(math.cos(a) * 1.0 + s * .25, math.sin(a) * .9 + .1, .15); t = np.linspace(0, 1, 9)[:, None]; P.append(Part("soft", *tube((o + d * .052 * t + A(0, .022, 0) * t * t) @ R.T + c, np.linspace(.0085, .0015, 9), 7), LINE * .5, one(b)))
+        a = np.linspace(-.9, .9, 14); br = np.stack([s * EX * 1.02 + np.sin(a) * .042, .915 + np.cos(a) * .016 + (.0 if i else .006), 0 * a], -1); br[:, 2] = front(skin, br[:, 0], br[:, 1])[:, 2] + .012; P.append(Part("soft", *tube(br, (.0105 if i else .0065) * np.cos(a * 1.35) + .0015, 7), lin(0x7a4a2c), one(2)))
+    nv, nf = mesh_of(nose, (-.09, -.07, -.06), (.09, .07, .06), .004 if fine else .0075); z = front(skin, 0., NY)[0, 2]; P.append(Part("nose", nv + A(0, NY, z + .006), nf, mix(np.tile(lin(0x3a1d1c), (len(nv), 1)), lin(0x6b3a36), sm(.012, .035, nv[:, 1]) * .5), one(2), grad(nose, nv)))
+    x = np.linspace(-MW, MW, 31); m = front(skin, x, smile_y(x)); m[:, 2] += .006 if fine else .004; P.append(Part("soft", *tube(m, .0062 * (1 - np.abs(x / MW) ** 4 * .55), 8), LINE, head_w)); sad = np.stack([x, 1.262 - smile_y(x), 0 * x], -1); sad[:, 2] = front(skin, x, sad[:, 1])[:, 2] + .008; P[-1].mouth = tube(sad, .0062 * (1 - np.abs(x / MW) ** 4 * .55), 8)[0]
+    phil = np.linspace(smile_y(0.), NY - .03, 8); m = front(skin, 0., phil); m[:, 2] += .004; P.append(Part("soft", *tube(m, .0045, 7), LINE, head_w))
+    if fine:                                                          # an open, laughing mouth for the happy picture
+        x, k = np.meshgrid(np.linspace(-1, 1, 33), np.linspace(0, 1, 15), indexing="ij"); y = smile_y(x * MW) - .062 * k * np.sqrt(np.maximum(0, 1 - x ** 2)); m = front(skin, (x * MW).ravel(), y.ravel()); m[:, 2] += .0065; g = np.arange(33 * 15).reshape(33, 15); a, b, c, e = g[:-1, :-1].ravel(), g[1:, :-1].ravel(), g[1:, 1:].ravel(), g[:-1, 1:].ravel()
+        P.append(Part("soft", m, np.concatenate([np.stack([a, c, b], 1), np.stack([a, e, c], 1)]), mix(np.tile(lin(0x6b1420), (len(m), 1)), lin(0xff7f86), sm(.044, .034, np.hypot(m[:, 0], (m[:, 1] - .566) * 1.25))), head_w)); P[-1].laugh = 1
     # what they wear, laid on the neck
-    a = np.linspace(-.80, .80, 111 if fine else 61); y = (.345 if not i else .385) + (.20 if not i else .13) * (1 - np.exp(-(a / .62) ** 2)); rad = np.full(len(a), .8); u = np.stack([np.sin(a), np.zeros(len(a)), np.cos(a)], -1); base = np.stack([0 * a, y, 0 * a], -1)
+    a = np.linspace(-1.05, 1.05, 111 if fine else 61); y = .515 - (.085 if not i else .030) * np.exp(-(a / .55) ** 2); rad = np.full(len(a), .8); u = np.stack([np.sin(a), np.zeros(len(a)), np.cos(a)], -1); base = np.stack([0 * a, y, 0 * a], -1)
     for _ in range(80): rad -= skin(base + u * rad[:, None]) * .7
-    neck = base + u * (rad + (.046 if not i else .040) - .07 * sm(.55, .80, np.abs(a)))[:, None]; mid = neck[len(a) // 2]
+    neck = base + u * (rad + .022 - .05 * sm(.80, 1.05, np.abs(a)))[:, None]; mid = neck[len(a) // 2]
     if not i:
-        gold = lin(0xf2b63a); P.append(Part("gold", *tube(neck, .0030 + .0022 * np.abs(np.sin(np.arange(len(a)) * np.pi / 2 * (1 if fine else 1))), 6), gold, one(1))); P.append(Part("gold", *sphere(mid + A(0, -.046, .012), (.026, .026, .026), 28, 18), gold, one(1))); P.append(Part("gold", *sphere(mid + A(0, -.014, .008), (.007, .011, .007), 10, 8), gold, one(1)))
-        R = rot(-.35, .16, -.34); o = front(skin, .16, .93)[0] + A(.01, .055, .125); P += bow(.140, .078, lin(0xe8788f), True, lambda p: p @ R.T + o, one(2), 46 if fine else 26)
+        gold = lin(0xf7bd3c); P.append(Part("gold", *tube(neck, .0070 + .0028 * np.abs(np.sin(np.arange(len(a)) * np.pi / 2 * (1 if fine else 1))), 8), gold, one(1))); P.append(Part("gold", *sphere(mid + A(0, -.050, .016), (.036, .036, .036), 28, 18), gold, one(1))); P.append(Part("gold", *sphere(mid + A(0, -.012, .010), (.011, .014, .011), 10, 8), gold, one(1)))
+        R = rot(-.30, .20, -.36); o = A(.205, 1.085, .205); P += bow(.165, .098, lin(0xff6f98), True, lambda p: p @ R.T + o, one(2), 46 if fine else 26)
     else:
-        red = lin(0xa3122a); w = .016; tv, tf = tube(neck, .010, 8); P.append(Part("cloth", tv, tf, red * .85, one(1))); R = rot(-.12, 0, 0); P += bow(.160, .072, red, False, lambda p: p @ R.T + mid + A(0, -.008, .055), one(1), 40 if fine else 18)
+        red = lin(0xd3142f); tv, tf = tube(neck, .014, 8); P.append(Part("cloth", tv, tf, red * .8, one(1))); R = rot(-.10, 0, 0); P += bow(.155, .082, red, False, lambda p: p @ R.T + mid + A(0, -.012, .045), one(1), 40 if fine else 18)
     # hidden corners get darker
     allv = np.concatenate([q.v for q in P if len(q.v) > 300 and q.mat == "soft" and q is not P[1]]); off = 0; allf = []
     for q in P:
@@ -233,7 +227,7 @@ def build(i, fine):
     tree = BVHTree.FromPolygons([tuple(x) for x in allv], [tuple(map(int, x)) for x in np.concatenate(allf)]); g = (np.arange(18) + .5) / 18; D = np.stack([np.sqrt(1 - (1 - 2 * g) ** 2) * np.cos(np.arange(18) * 2.39996), 1 - 2 * g, np.sqrt(1 - (1 - 2 * g) ** 2) * np.sin(np.arange(18) * 2.39996)], -1)
     def ao(p, n): return np.array([1 - .8 * np.mean([0. if (dd := unit(D + b * 1.02))[k] is None else float(tree.ray_cast(Vector(a + b * .006), Vector(dd[k]), .28)[0] is not None) for k in range(18)]) for a, b in zip(p, n)])
     if not fine:
-        for q in (S, *[q for q in P if q.mat == "soft" and q is not S and q is not P[1] and len(q.v) > 300]): q.c = q.c * ao(q.v, q.n)[:, None] ** 1.15
+        for q in (S, *[q for q in P if q.mat == "soft" and q is not S and q is not P[1] and len(q.v) > 300]): q.c = q.c * mix(np.tile(A(1, .86, .78), (len(q.v), 1)), A(1, 1, 1), ao(q.v, q.n)) * ao(q.v, q.n)[:, None] ** .45
     return P, H, (ao if not fine else None)
 
 # ------------------------------------------------------------------ light model for the games
@@ -287,9 +281,10 @@ def pictures(i, shots, made=None, span=None):                         # made = a
         for o in objs: bpy.data.objects.remove(o, do_unlink=True)
         objs = []; face = shot == "face"; ref = shot == "ref"; M = pose_mats("stand" if face or ref or made else shot); turn = float(opt.get("turn", 0 if ref else .12 if face else .22)); T = rot(0, turn, 0)
         for mat in mats:
-            Q = [q for q in P if q.mat == mat]
+            Q = [q for q in P if q.mat == mat and (shot == "happy" or not hasattr(q, "laugh"))]
             if not Q: continue
-            off = np.cumsum([0] + [len(q.v) for q in Q]); v = bl(np.concatenate([posed(M, q.v, q.J, q.W) for q in Q]) @ T.T); f = np.concatenate([q.f + o for q, o in zip(Q, off)]); me = bpy.data.meshes.new(mat); me.from_pydata(v.tolist(), [], f.tolist()); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); at = me.attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.concatenate([np.concatenate([q.c for q in Q]), np.ones((len(v), 1))], 1).astype(np.float32).ravel()); me.materials.append(mats[mat]); o = bpy.data.objects.new(mat, me); sc.collection.objects.link(o); objs.append(o)
+            face_v = lambda q: q.mouth if shot == "sad" and hasattr(q, "mouth") else q.v      # the smile upside down
+            off = np.cumsum([0] + [len(q.v) for q in Q]); v = bl(np.concatenate([posed(M, face_v(q), q.J, q.W) for q in Q]) @ T.T); f = np.concatenate([q.f + o for q, o in zip(Q, off)]); me = bpy.data.meshes.new(mat); me.from_pydata(v.tolist(), [], f.tolist()); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); at = me.attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.concatenate([np.concatenate([q.c for q in Q]), np.ones((len(v), 1))], 1).astype(np.float32).ravel()); me.materials.append(mats[mat]); o = bpy.data.objects.new(mat, me); sc.collection.objects.link(o); objs.append(o)
         for pts, c, J, W, r, n, L in H:
             m, k = pts.shape[:2]; v = bl(posed(M, pts.reshape(-1, 3), np.repeat(J, k, 0), np.repeat(W, k, 0)) @ T.T); cu = bpy.data.hair_curves.new("fur"); cu.add_curves([k] * m); cu.attributes["position"].data.foreach_set("vector", v.ravel()); ra = cu.attributes.get("radius") or cu.attributes.new("radius", "FLOAT", "POINT"); ra.data.foreach_set("value", np.tile(r * np.linspace(1, .12, k), m).astype(np.float32)); at = cu.attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.concatenate([np.clip(c[:, None] * mix(A(.80, .70, .66), A(1.10, 1.10, 1.10), np.linspace(0, 1, k) ** .8)[None], 0, .97), np.ones((m, k, 1))], 2).reshape(-1, 4).astype(np.float32).ravel()); cu.materials.append(hm); o = bpy.data.objects.new("fur", cu); sc.collection.objects.link(o); objs.append(o)
         z = float(opt.get("scale", 1)); W_, H_ = (256, 256) if face else (640, 640) if ref else (600, 660); sc.render.resolution_x, sc.render.resolution_y = int(W_ * z), int(H_ * z); cam.data.sensor_fit = "VERTICAL"; cam.data.angle = math.radians(12.5 if face else 18.5); at_, tg = (A(.0, .80, 4.8), A(0, .70, 0)) if face else (A(0, .80, 4.8), A(0, .605, 0))

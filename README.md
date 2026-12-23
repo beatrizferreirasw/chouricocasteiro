@@ -36,7 +36,7 @@ To add a game: make a folder with an `index.html` (copy `quiz/` as a starting po
 python3 tools/serve.py 8771
 ```
 
-Then open http://localhost:8771. `corrida/?debug` exposes `window.__race` (`info()`, `warp(distance)`, the inputs); `tools/bot.js` uses it to play the whole course and report whether it can be finished. `szechenyi/?debug` and `tools/bath-bot.js` do the same for the baths. `zoocafe/?debug` exposes `window.__zoo`.
+Then open http://localhost:8771. `corrida/?debug` exposes `window.__race` (`info()`, `warp(distance)`, the inputs); `tools/bot.js` uses it to play the whole course and report whether it can be finished. After changing the course, also run `tools/reach.js`: `__reach()` lists gift boxes and cakes no jump can get, and `__gifts()` (after starting a race) opens every box with the real physics and says how many clumsy attempts it took. `szechenyi/?debug` and `tools/bath-bot.js` do the same for the baths. `zoocafe/?debug` exposes `window.__zoo`.
 
 ## Publishing
 
@@ -49,7 +49,7 @@ All the art is made by scripts, so it can be changed and rendered again (needs B
 | Script | Makes | Goes to |
 | --- | --- | --- |
 | `tools/hedgehogs.py` | the two hedgehogs: 3D models and pictures | `assets/models/`, `assets/img/hedgehog/` |
-| `tools/props.py` | pigeons, snowballs, trees, lamps, bears… (`props.bin`) | `assets/models/` |
+| `tools/props.py` | pigeons, snowballs, snowmen, trees, statues, lamps, bears… (`props.bin`) | `assets/models/` |
 | `tools/art.py` | house fronts, Parliament, Buda Castle, night panorama | `assets/img/city/` |
 | `tools/tickets.py` | the two boarding passes (SVG, photographed with a headless browser), won in the race and kept in the home page collection (`assets/js/tickets.js`) | `assets/img/tickets/` |
 | `tools/pets.py` | the animals of the Zoo Café | `assets/img/zoocafe/` |
@@ -58,4 +58,4 @@ All the art is made by scripts, so it can be changed and rendered again (needs B
 
 Example: `blender -b --factory-startup -P tools/food.py -- /tmp/out toppings`
 
-After changing any script, stylesheet, picture or model, replace the `?v=20261223c` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css`, `zoocafe/zoocafe.css` and `index.html`), so returning visitors do not mix old and new files.
+After changing any script, stylesheet, picture or model, replace the `?v=20261223e` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css`, `zoocafe/zoocafe.css` and `index.html`), so returning visitors do not mix old and new files.

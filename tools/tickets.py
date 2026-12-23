@@ -47,7 +47,7 @@ def ticket(name, i, band, flight, a, b, date, dep, arr):
     head = "".join(f'<path d="M{430+k*22},36 q60,60 {120-k*8},134" />' for k in range(9))
     body = (star(76, 262, 30) + star(118, 224, 14) + star(112, 306, 12) + star(88, 548, 27) + star(132, 580, 13) + star(520, 214, 11)
         + parliament(676, 588, .74, GOLD, .28)
-        + f'<ellipse cx="292" cy="584" rx="160" ry="15" fill="#6b4a1f" opacity=".28" filter="url(#soft)"/><image href="{IMG}/{i}-stand.webp" x="66" y="116" width="456" height="501.6"/>'
+        + f'<ellipse cx="292" cy="566" rx="135" ry="15" fill="#6b4a1f" opacity=".28" filter="url(#soft)"/><image href="{IMG}/{i}-stand.webp" x="52" y="96" width="470" height="517"/>'
         + text(x, 216, "FLIGHT", 25, w=600) + text(x, 262, flight, 46, w=700)
         + text(x, 316, "ROUTE", 21, w=600) + text(x, 361, fr[0], 43, w=700) + text(x, 384, fr[1], 18, w=600) + plane(x+124, 346, .72) + text(x+154, 361, to[0], 43, w=700) + text(x+154, 384, to[1], 18, w=600)
         + text(x, 434, "DATE", 21, w=600) + text(x, 470, date, 34, w=700)

@@ -8,7 +8,7 @@
    screen's right is -z. Everything playable is at x = 0 and every solid thing is
    a box in `solids`; scenery stands behind, at x < 0.
    ========================================================================== */
-import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, backdrop, props } from "../assets/js/gfx.js?v=20261223c";
+import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, backdrop, props } from "../assets/js/gfx.js?v=20261223e";
 
 const { sfx, store } = window.Jam;
 const I18n = window.I18n, H3 = window.Hedgehog3D, Hedgehog = window.Hedgehog;
@@ -74,6 +74,7 @@ const mansard = new THREE.CylinderGeometry(0.52, 0.7071, 1, 4).rotateY(Math.PI /
 const G = {
   box: new THREE.BoxGeometry(1, 1, 1), rbox: rounded(1, 1, 1, 0.09), sph: new THREE.SphereGeometry(1, 22, 16), low: new THREE.SphereGeometry(1, 8, 6), dome: new THREE.SphereGeometry(1, 24, 12, 0, 6.2832, 0, 1.5708),
   cyl: new THREE.CylinderGeometry(1, 1, 1, 20), cone: new THREE.ConeGeometry(1, 1, 20), cone4: new THREE.ConeGeometry(1, 1, 4), mansard,
+  coil: new THREE.TorusGeometry(1, 0.13, 8, 26).rotateX(Math.PI / 2), ring: new THREE.TorusGeometry(1, 0.07, 8, 30).rotateX(Math.PI / 2),
 };
 function mesh(parent, geo, m, x, y, z, sx = 1, sy = 1, sz = 1, shadow = true) {
   const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz);
@@ -103,7 +104,8 @@ const darkM = M(0x1b1826, { roughness: 0.35, metalness: 0.4 }), stone = M(0xe0cf
 const LIGHTS = [0xff4d6d, 0xffc24e, 0x5cc8ff, 0x4fe08d], FRONTS = [0, 1, 2, 3, 4].map((i) => facade("facade-" + i));
 
 /* -------------------------------------------------------------- level */
-const world = new THREE.Group(); scene.add(world);
+const world = new THREE.Group(); scene.add(world); world.userData.springs = new THREE.Group(); scene.add(world.userData.springs);
+const padTex = canvasTex(256, 128, (g) => { for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? "#fff4e0" : "#ff5470"; g.fillRect(i * 256 / 12, 0, 256 / 12 + 1, 128); } g.fillStyle = "#ffd257"; g.fillRect(0, 0, 256, 34); });
 let dyn = new THREE.Group(); scene.add(dyn);
 const statics = [], specs = { blocks: [], movers: [], cakes: [], enemies: [] }, sections = [], decor = [];
 let solids = [], movers = [], cakesA = [], enemies = [], langosA = [], bits = [];
@@ -141,9 +143,17 @@ function crate(d, h, kind) {
   }
   statics.push(solid(d - 0.51, d + 0.51, 0, h, { x0: -0.7, x1: 0.7 }));
 }
-function spring(d) {        // a drum full of lángos dough: bounces them up high
-  mesh(world, G.cyl, M(0x8fa0c4, { metalness: 0.7, roughness: 0.25 }), 0, 0.28, -d, 0.72, 0.56, 0.72); mesh(world, G.sph, M(0xffe2a8, { roughness: 0.5 }), 0, 0.56, -d, 0.66, 0.24, 0.66); mesh(world, G.cyl, red, 0, 0.3, -d, 0.74, 0.14, 0.74, false);
-  statics.push(solid(d - 0.7, d + 0.7, 0, 0.7, { x0: -0.7, x1: 0.7, thin: true, spring: true }));
+const springs = [];
+function spring(d) {        // a candy-striped trampoline: bounces them up high, squashing as they land
+  const g = new THREE.Group(), pad = new THREE.Group(); g.position.set(0, 0, -d); world.userData.springs.add(g); g.add(pad);
+  mesh(g, G.cyl, M(0xffffff, { roughness: 0.45 }), 0, 0.1, 0, 0.74, 0.2, 0.74); mesh(g, G.cyl, red, 0, 0.12, 0, 0.77, 0.1, 0.77, false);
+  for (let i = 0; i < 3; i++) mesh(g, G.coil, M(0xd8e2f8, { metalness: 0.75, roughness: 0.2 }), 0, 0.27 + i * 0.12, 0, 0.42, 0.42, 0.42, false).userData.k = i;
+  mesh(pad, G.cyl, red, 0, 0, 0, 0.82, 0.16, 0.82); mesh(pad, G.dome, new THREE.MeshStandardMaterial({ map: padTex, roughness: 0.4 }), 0, 0.05, 0, 0.74, 0.2, 0.74, false); mesh(pad, G.ring, M(0xffc83d, { roughness: 0.3 }), 0, 0.06, 0, 0.8, 0.8, 0.8, false); pad.position.y = 0.55;
+  statics.push(solid(d - 0.7, d + 0.7, 0, 0.7, { x0: -0.7, x1: 0.7, thin: true, spring: { g, pad, t: 0 } })); springs.push(statics[statics.length - 1]);
+}
+function squash(s, dt) {
+  const q = s.spring; q.t = Math.max(0, q.t - dt); const k = q.t > 0 ? Math.sin(q.t * 26) * q.t * 0.62 : 0; q.pad.position.y = 0.55 - k * 0.55;
+  q.g.children.forEach((c) => { if (c.userData.k != null) c.position.y = 0.2 + (q.pad.position.y - 0.2) * (c.userData.k + 1) / 4; });
 }
 function section(d) { theme = sections.length; sections.push(d); deco = new THREE.Group(); decor.push(deco); world.add(deco); }
 
@@ -181,37 +191,39 @@ function buildLevel() {
   /* 0 · Airport */
   section(0); prom(-30, 57);
   ground(-16, 25.4); cakes(4, 3); row(9, "BGB"); enemy("pigeon", 14.5, 1.8); crate(18.2, 1, "suitcase"); crate(19.24, 2, "suitcase"); cakes(18.2, 2, 1.7, 1.05, 1); arc(24.4, 28.4, 1.6, 1.3);
-  ground(27.4, 56); row(31, "GBGB", 2); row(33, "BG", -1, 5.3); enemy("pigeon", 36, 2.6); slab(40, 43.4, 1.7); cakes(40.5, 3, 2.4); enemy("pigeon", 42.5, 2, 1.2); crate(48, 1, "suitcase"); enemy("pigeon", 51.6, 2, 1.3);
+  ground(27.4, 56); spring(29.2); row(31.4, "GBGB", 2); row(33.4, "GG", -1, 5.3); enemy("pigeon", 36, 2.6); slab(40, 43.4, 1.7); cakes(40.5, 3, 2.4); enemy("pigeon", 41.6, 1.8, 1.2); spring(46.4); slab(49.4, 54, 4.5); cakes(50.2, 4, 5.3, 1); row(51.2, "G", 0, 6.65); enemy("pigeon", 51.6, 2, 1.3);
   { const g = facing(-17, -0.5, 12), glass = new THREE.MeshStandardMaterial({ color: 0x8fc4ff, emissive: 0x3f7ed6, emissiveIntensity: 0.55, roughness: 0.08, metalness: 0.6 });
     mesh(g, G.box, glass, 0, 3.6, 0, 34, 7, 8); for (let i = -8; i <= 8; i++) mesh(g, G.rbox, M(0xf4f7ff), i * 2.12, 3.6, 4.05, 0.2, 7, 0.3); for (const y of [2.4, 4.8]) mesh(g, G.rbox, M(0xf4f7ff), 0, y, 4.05, 34, 0.16, 0.26); for (let i = 0; i < 16; i++) if (i % 3) mesh(g, G.rbox, glow(0xffdca0, 1.3), -15.9 + i * 2.12, i % 2 ? 1.2 : 3.6, 4.02, 1.4, 1.5, 0.05, false);
     mesh(g, G.rbox, M(0xf4f7ff), 0, 7.4, 0.8, 36, 0.7, 11); mesh(g, G.rbox, white, 0, 7.85, 0.8, 36, 0.4, 11); sign(g, "BUDAPEST AIRPORT ✈", 15, 1.7, 0, 9, 4.6, "#13204a", "#ffd76e", 1.7); for (const k of [-6, 6]) mesh(g, G.cyl, darkM, k, 8, 4.4, 0.1, 1.6, 0.1); }
   { const g = facing(-13, 1.6, 41); mesh(g, G.sph, M(0xffffff, { roughness: 0.25 }), 0, 0.8, 0, 7.4, 1.35, 1.35); mesh(g, G.box, M(0x3f7ed6), 0, 0.75, 1.3, 10.5, 0.12, 0.12, false); for (let i = -5; i <= 5; i++) mesh(g, G.rbox, glow(0xffe2a0, 1.6), i * 0.95 + 0.3, 1.15, 1.26, 0.36, 0.4, 0.1, false);      // parked plane
-    mesh(g, G.rbox, M(0xdfe7fa, { roughness: 0.3 }), -0.6, 0.35, 3, 2.3, 0.2, 5.6).rotation.y = 0.3; const tail = mesh(g, G.rbox, red, -6.3, 2.7, 0, 1.8, 3, 0.24); tail.rotation.z = 0.35; mesh(g, G.rbox, M(0xdfe7fa), -6.4, 1.3, 0, 1.1, 0.14, 4); mesh(g, G.cyl, M(0x4d5878, { metalness: 0.6 }), 0.2, -0.3, 3.4, 0.55, 1.8, 0.55).rotation.z = 1.57; for (const x of [-1.5, 4.6]) mesh(g, G.cyl, darkM, x, -1.4, 0, 0.12, 1.6, 0.12); mesh(g, G.rbox, white, 0, 2.05, 0, 7, 0.26, 1.1); }
+    mesh(g, G.rbox, M(0xdfe7fa, { roughness: 0.3 }), -0.6, 0.35, 3, 2.3, 0.2, 5.6).rotation.y = 0.3; const tail = mesh(g, G.rbox, red, -6.3, 2.7, 0, 1.8, 3, 0.24); tail.rotation.z = 0.35; mesh(g, G.rbox, M(0xdfe7fa), -6.4, 1.3, 0, 1.1, 0.14, 4); mesh(g, G.cyl, red, 0.2, -0.28, 3.4, 0.58, 1.7, 0.58).rotation.z = 1.57; mesh(g, G.cyl, M(0xf4f7ff, { roughness: 0.3 }), 1.0, -0.28, 3.4, 0.62, 0.3, 0.62).rotation.z = 1.57; mesh(g, G.sph, darkM, 1.12, -0.28, 3.4, 0.12, 0.44, 0.44, false); mesh(g, G.rbox, M(0xdfe7fa), 0, 0.1, 3.3, 1, 0.5, 0.2);
+    for (const x of [-1.5, 4.6]) { mesh(g, G.cyl, M(0xb8c4e0, { metalness: 0.5 }), x, -1.0, 0.4, 0.11, 1.3, 0.11); for (const z of [0.15, 0.65]) { mesh(g, G.cyl, darkM, x, -1.62, z, 0.44, 0.26, 0.44).rotation.x = 1.57; mesh(g, G.cyl, M(0xdfe7fa), x, -1.62, z, 0.2, 0.3, 0.2, false).rotation.x = 1.57; } }
+    mesh(g, G.rbox, M(0x1d2c55, { roughness: 0.08, metalness: 0.4 }), 6.15, 1.25, 0.55, 0.95, 0.42, 0.75).rotation.set(0, 0.35, -0.22); mesh(g, G.sph, M(0xff9aa5), 6.4, 0.55, 0.62, 0.3, 0.2, 0.18, false); mesh(g, G.rbox, white, 0, 2.05, 0, 7, 0.26, 1.1); }
   { const g = facing(-20, -0.5, 53); mesh(g, G.cyl, M(0xd6def2), 0, 6, 0, 1.2, 12, 1.2); mesh(g, G.cyl, glow(0x5cc8ff, 1.5), 0, 12.8, 0, 2.5, 1.6, 2.5); mesh(g, G.cyl, M(0xf4f7ff), 0, 13.9, 0, 3, 0.5, 3); mesh(g, G.dome, white, 0, 14.1, 0, 2.7, 0.7, 2.7); mesh(g, G.low, glow(0xff3355, 5), 0, 15.6, 0, 0.25, 0.25, 0.25, false); }
   for (let d = -10; d < 56; d += 10) lamp(d); tree(29, -8, 1.2); tree(32, -9.5, 0.9); snowman(25, -7);
 
   /* 1 · Heroes' Square */
   section(56); prom(57, 112);
-  ground(56, 68); enemy("snowball", 62.6, 2.6, 1.2); cakes(58, 3); slab(69.8, 73.6, 1); slab(75, 78.8, 2); cakes(70.8, 2, 1.8); cakes(76, 3, 2.8, 1); arc(79.4, 82.6, 2.6, 0.9, 3);
-  ground(82.4, 98); row(85, "GBBG", 0); row(86, "GG", -1, 5.3); enemy("snowball", 90, 2.6, 1.3); enemy("pigeon", 94.6, 2, 1.5); ground(98, 101, 0.9); ground(101, 105.6, 1.8); cakes(99.5, 2, 2, 3, 0.9); arc(105, 108.4, 3, 0.8, 3); ground(107.6, 113); enemy("snowball", 110.8, 1.6, 1.3);
+  ground(56, 68); enemy("snowball", 61, 2, 1.2); cakes(58, 3); spring(64.8); arc(66, 70.8, 4.6, 1.7, 4); slab(69.8, 73.6, 1); slab(75, 78.8, 2); cakes(70.8, 2, 1.8); cakes(76, 3, 2.8, 1); arc(79.4, 82.6, 2.6, 0.9, 3);
+  ground(82.4, 98); spring(84.8); row(87, "GBBG", 0); row(88, "GG", -1, 5.3); enemy("snowball", 91.6, 1.8, 1.3); enemy("pigeon", 95.6, 1.7, 1.5); ground(98, 101, 0.9); ground(101, 105.6, 1.8); cakes(99.5, 2, 2, 3, 0.9); arc(105, 108.4, 3, 0.8, 3); ground(107.6, 113); enemy("snowball", 110.8, 1.6, 1.3);
   { const g = facing(-15, -0.5, 84); mesh(g, G.rbox, stone, 0, 0.3, 1.5, 9, 0.6, 7); mesh(g, G.rbox, stone, 0, 1.2, 1, 4.6, 1.6, 4.6); mesh(g, G.cyl, stone, 0, 8, 0, 0.62, 13, 0.62); mesh(g, G.rbox, stone, 0, 14.4, 0, 1.8, 0.5, 1.8); mesh(g, G.sph, copper, 0, 15.3, 0, 0.6, 0.6, 0.6);
     mesh(g, G.cone, copper, 0, 16.6, 0, 0.5, 2, 0.5); mesh(g, G.sph, copper, 0, 17.7, 0, 0.28, 0.3, 0.28); for (const s of [-1, 1]) { const w = mesh(g, G.sph, copper, s * 0.9, 17, -0.1, 1.1, 0.4, 0.12); w.rotation.z = s * 0.75; mesh(g, G.sph, copper, s * 1.6, 2.6, 2.4, 0.9, 0.6, 0.4); mesh(g, G.sph, copper, s * 1.9, 3.5, 2.4, 0.3, 0.5, 0.3); }
-    for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const a = 0.32 + i * 0.13, px = s * (3.4 + i * 2.1), pz = -3 + i * i * 0.09; mesh(g, G.cyl, stone, px, 3.4, pz, 0.34, 5.4, 0.34); mesh(g, G.rbox, stone, px, 0.7, pz, 1, 0.5, 1); if (i < 6) { const qx = px + s * 1.05; mesh(g, G.cyl, copper, qx, 2.3, pz, 0.4, 2, 0.32); mesh(g, G.sph, copper, qx, 3.6, pz, 0.3, 0.34, 0.3); mesh(g, G.rbox, stone, qx, 6.3, pz + 0.05, 2.3, 0.7, 1.1).rotation.y = -s * a * 0.3; mesh(g, G.rbox, white, qx, 6.7, pz + 0.05, 2.35, 0.24, 1.2).rotation.y = -s * a * 0.3; } } }
+    for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const a = 0.32 + i * 0.13, px = s * (3.4 + i * 2.1), pz = -3 + i * i * 0.09; mesh(g, G.cyl, stone, px, 3.4, pz, 0.34, 5.4, 0.34); mesh(g, G.rbox, stone, px, 0.7, pz, 1, 0.5, 1); if (i < 6) { const qx = px + s * 1.05; mesh(g, G.rbox, stone, qx, 1.05, pz, 0.95, 1.1, 0.95); const st = prop("hero"); st.position.set(qx, 1.6, pz); st.scale.setScalar(1.35); g.add(st); mesh(g, G.rbox, stone, qx, 6.3, pz + 0.05, 2.3, 0.7, 1.1).rotation.y = -s * a * 0.3; mesh(g, G.rbox, white, qx, 6.7, pz + 0.05, 2.35, 0.24, 1.2).rotation.y = -s * a * 0.3; } } }
   street(58, 66, -26); street(103, 113); for (let d = 60; d < 112; d += 10) lamp(d); tree(66, -9, 1.1); tree(101, -8, 1.2); snowman(97, -7.3); snowman(73, -7);
 
   /* 2 · Christmas market */
   section(112); prom(112, 174);
   ground(113, 130); crate(117, 1, "gift"); crate(120, 1, "gift"); crate(121.03, 2, "gift"); crate(122.06, 3, "gift"); cakes(120, 3, 1.8, 1.03, 1); enemy("pigeon", 125.2, 1.8, 1.4); spring(128.6); slab(131, 137, 4.6); cakes(131.5, 5, 5.3, 1.15); arc(129.6, 133, 1.7, 1, 3);
-  ground(132.4, 153.4); enemy("pigeon", 137.5, 2.4, 1.2); row(140.5, "BGBGB", 3); row(142, "GG", -1, 5.3); enemy("snowball", 143, 2.6, 1.4); crate(147, 1, "gift"); slab(155.2, 160.6, 1.2); cakes(156.2, 4, 2, 1.1); arc(161.4, 164.2, 2.6, 0.6, 3); ground(164, 174); enemy("snowball", 169, 2.6, 1.6); cakes(166, 3);
+  ground(132.4, 153.4); enemy("pigeon", 135.4, 1.6, 1.2); spring(138.4); row(140.5, "BGBGB", 3); row(142, "GG", -1, 5.3); enemy("snowball", 143, 2.6, 1.4); crate(147, 1, "gift"); slab(155.2, 160.6, 1.2); cakes(156.2, 4, 2, 1.1); arc(161.4, 164.2, 2.6, 0.6, 3); ground(164, 174); enemy("snowball", 169, 2.6, 1.6); cakes(166, 3);
   for (let k = 0; k < 9; k++) if (k !== 4) stall(116.5 + k * 6.2, k); street(113, 137, -17); street(147, 174, -17); for (let k = 0; k < 5; k++) garland(113 + k * 12, 125 + k * 12, -5.4, 6.4); for (let k = 0; k < 6; k++) { mesh(deco, G.cyl, darkM, -5.4, 2.8, -(113 + k * 12), 0.06, 7.2, 0.06); }
   { const g = facing(-12.5, -0.5, 141.5); const big = prop("xmas"); big.scale.setScalar(2.65); g.add(big);
     for (let k = 0; k < 5; k++) { const s = mesh(g, G.cone4, glow(0xffd23f, 3.5), Math.sin(k * 1.2566) * 0.5, 12.5 + Math.cos(k * 1.2566) * 0.5, 0, 0.26, 1, 0.12, false); s.rotation.z = -k * 1.2566; } }
 
   /* 3 · Chain Bridge */
   section(174); const deep = 1.5;
-  ground(174, 186, 0, deep); enemy("pigeon", 180, 2.6, 1.2); cakes(176, 3); arc(185.2, 189.2, 1.6, 1.2); ground(188.4, 198, 0, deep); row(191, "BGB", 1); enemy("snowball", 194.6, 2, 1.5);
+  ground(174, 186, 0, deep); enemy("pigeon", 180, 2.2, 1.2); cakes(176, 3); spring(184.6); arc(185.4, 190.4, 4, 2, 5); ground(188.4, 198, 0, deep); row(191, "BGB", 1); enemy("snowball", 194.6, 2, 1.5);
   mover(199.6, 202.4, 0, "z", 1.2, 1); cakes(200.4, 2, 1.2, 1); mover(204.6, 207.6, 0.7, "y", 0.8, 1.1); cakes(206.4, 1, 3); ground(209.6, 220, 0, deep); crate(213, 1, "stone"); crate(214.03, 2, "stone"); cakes(213, 2, 1.8, 1.03, 1); enemy("pigeon", 217.2, 1.6, 1.5);
-  slab(221.6, 225.6, 1.1); cakes(222.6, 3, 1.9, 1); ground(229, 238, 0, deep); row(233, "GBG", 2); enemy("snowball", 235, 1.8, 1.4);
+  slab(221.6, 225.6, 1.1); cakes(222.6, 3, 1.9, 1); ground(229, 238, 0, deep); spring(230.8); row(233, "GBG", 2); row(234, "G", -1, 5.3); enemy("snowball", 235, 1.6, 1.4);
   for (const d of [180, 193, 214, 233]) mesh(deco, G.rbox, SIDES[3], -0.2, -5, -d, 3.2, 8, 1.6);
   for (const d of [190, 224]) {
     const g = facing(-4.4, 0, d); for (const s of [-1, 1]) { mesh(g, G.rbox, stone, s * 2.5, 2.5, 0, 1.9, 15, 2.4); mesh(g, G.rbox, M(0xf3e6c4), s * 2.5, 7.4, 0, 2.2, 0.4, 2.7); } mesh(g, G.rbox, stone, 0, 8.4, 0, 6.9, 3.2, 2.4); mesh(g, G.rbox, M(0xf3e6c4), 0, 10.2, 0, 7.6, 0.6, 2.9); mesh(g, G.rbox, white, 0, 10.6, 0, 7.6, 0.36, 2.9);
@@ -224,7 +236,7 @@ const L = facing(-3.1, 0, d + 5.4); mesh(L, G.rbox, stone, 0, 0.2, 0, 2.9, 1.5, 
 
   /* 4 · Danube bank */
   section(238); prom(238, 283);
-  ground(238, 256); crate(243, 1, "barrel"); crate(247, 2, "barrel"); row(249.4, "BGBGB", 1); enemy("pigeon", 251, 2.4, 1.6); cakes(240, 3); arc(255.4, 259.4, 1.6, 1.2);
+  ground(238, 256); crate(243, 1, "barrel"); spring(247.2); row(249.4, "BGBGB", 1); row(251.4, "GG", -1, 5.3); enemy("pigeon", 251, 2.4, 1.6); cakes(240, 3); arc(255.4, 259.4, 1.6, 1.2);
   ground(258.6, 264.4); enemy("snowball", 261.6, 2.2, 1.6); ground(266.8, 291); for (let i = 0; i < 4; i++) crate(271 + i * 1.02, i + 1, "stone"); cakes(271, 4, 1.8, 1.02, 1); flagD = 278;
   for (let d = 241; d < 282; d += 10) lamp(d); tree(245, -8.5, 1.1); tree(256, -8, 1.3); tree(263, -9, 1); snowman(259, -7); snowman(276, -7);
   mesh(world, G.cyl, M(0xf4f7ff, { metalness: 0.5, roughness: 0.25 }), 0, 4, -flagD, 0.09, 8, 0.09); mesh(world, G.sph, goldM, 0, 8.1, -flagD, 0.28, 0.28, 0.28); mesh(world, G.rbox, stone, 0, 0.2, -flagD, 0.9, 0.5, 0.9);
@@ -323,7 +335,7 @@ function physics(dt) {
     if (p.vy <= 0) { if (!s.thin || s.spring || feet > s.y1 - 0.2) { p.y = s.y1; p.ground = true; p.on = s; } }
     else if (!s.thin && p.y < s.y0) { const k = Math.abs((s.z0 + s.z1) / 2 - p.z); if (!bonk || k < bonk.k) bonk = { s, k }; }
   });
-  if (p.ground) { p.vy = 0; if (p.on.spring) { p.vy = SPRING_V; p.ground = false; p.on = null; p.coyote = 0; sfx.jump(); sfx.plop(); puff(p.x, p.y, p.z, 8, M(0xffe2a8)); } }
+  if (p.ground) { p.vy = 0; if (p.on.spring) { p.on.spring.t = 0.42; p.vy = SPRING_V; p.ground = false; p.on = null; p.coyote = 0; sfx.jump(); sfx.plop(); puff(p.x, p.y, p.z, 8, M(0xffe2a8)); } }
   if (bonk) { p.y = bonk.s.y0 - PH - 0.001; p.vy = -1; if (bonk.s.block) hitBlock(bonk.s); }
 }
 function floorUnder(y, z) { let top = -99; for (const s of solids) if (z > s.z0 - 0.2 && z < s.z1 + 0.2 && s.y1 <= y + 0.3 && s.y1 > top) top = s.y1; return top; }
@@ -410,6 +422,7 @@ function update(dt) {
   }
   for (const c of cakesA) if (c.on) { c.m.rotation.y = time * 2.6 + c.z; c.m.position.y = c.y + Math.sin(time * 3 + c.z) * 0.07; }
   for (const l of langosA) { l.t += dt; l.m.rotation.y = time * 2; l.m.position.y = l.y + 0.25 + Math.sin(time * 4) * 0.08; }
+  for (const s of springs) if (s.spring.t > 0) squash(s, dt);
   for (const s of solids) if (s.bump > 0) { s.bump = Math.max(0, s.bump - dt); s.mesh.position.y = s.y + Math.sin(s.bump / 0.2 * Math.PI) * 0.28; }
   bits = bits.filter((b) => { b.life -= dt; b.vy -= 14 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; if (b.shrink) b.m.scale.setScalar(Math.max(0.01, b.life * 0.22)); else b.m.rotation.y += dt * 12; if (b.life <= 0) dyn.remove(b.m); return b.life > 0; });
   updateFireworks(dt); updateHud();
@@ -527,7 +540,7 @@ function draw(dt) {
   [p, mate].forEach((q, i) => { const f = floorUnder(q.y, q.z); blobs[i].visible = f > -50 && state !== "party" && state !== "arrive"; blobs[i].position.set(q.x, f + 0.05, q.z); blobs[i].scale.setScalar(Math.max(0.45, 1 - (q.y - f) * 0.14)); });
   sun.position.set(14, 19, cz + 9); sun.target.position.set(-3, 0, cz); rim.position.set(-14, 9, cz - 12); rim.target.position.set(0, 1, cz);
   sky.position.z = cz; water.position.z = Math.round(cz / 10) * 10; wn.offset.set(time * 0.03, time * 0.05);
-  decor.forEach((g, i) => { const end = sections[i + 1] ?? 330; g.visible = -cz > sections[i] - 46 && -cz < end + 46; }); decor[3].visible = -cz > 118 && -cz < 290; world.userData.parliament.visible = d > 205; world.userData.far.visible = d < 215;
+  decor.forEach((g, i) => { const end = sections[i + 1] ?? 330; g.visible = -cz > sections[i] - 46 && -cz < end + 46; }); decor[3].visible = -cz > 118 && -cz < 290; world.userData.parliament.visible = d > 205; for (const s of springs) s.spring.g.visible = Math.abs(s.z0 - cz) < 28; world.userData.far.visible = d < 215;
   for (const list of [cakesA, enemies]) for (const o of list) o.m.visible = Math.abs(o.z - cz) < 26; for (const s of solids) if (s.mesh) s.mesh.visible = Math.abs(s.z0 - cz) < 28;
   tramD += dt * 5.5; if (tramD > -cz + 46) tramD = -cz - 46; if (tramD < -cz - 60) tramD = -cz - 46; tram.position.set(-10.4, -0.5, -tramD); tram.visible = tramD > 70 && tramD < 108;
   flag.children.forEach((c, i) => { c.rotation.y = Math.sin(time * 4 + i * 0.4) * 0.12; }); boat.visible = d > 235; boat.position.y = WATER + 0.3 + Math.sin(time * 1.3) * 0.05;
@@ -536,7 +549,7 @@ function draw(dt) {
   view.render(dt);
 }
 
-if (/debug/.test(location.search)) window.__race = { p, keys, solids: () => solids, enemies: () => enemies, jump: pressJump, release: releaseJump, warp: (d) => { spawn(d); p.y = 3; }, step: (dt) => update(dt), show: () => { camera(1, true); draw(0.016); }, calls: () => view.renderer.info.render, info: () => ({ state, d: +(-p.z).toFixed(1), y: +p.y.toFixed(1), clock: fmt(clock), cakes: cakeN, of: specs.cakes.length, hearts, tier: view.tier }) };
+if (/debug/.test(location.search)) window.__race = { p, keys, level: () => ({ specs, statics, K: { GRAV, JUMP_V, SPEED, ACC_A, SPRING_V, HW, PH } }), solids: () => solids, enemies: () => enemies, jump: pressJump, release: releaseJump, warp: (d) => { spawn(d); p.y = 3; }, step: (dt) => update(dt), fresh: reset, show: () => { camera(1, true); draw(0.016); }, calls: () => view.renderer.info.render, info: () => ({ state, d: +(-p.z).toFixed(1), y: +p.y.toFixed(1), clock: fmt(clock), cakes: cakeN, of: specs.cakes.length, hearts, tier: view.tier }) };
 
 /* --------------------------------------------------------------- loop */
 if (document.fonts) await Promise.race([document.fonts.load("800 40px 'Baloo 2'"), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});     // signs are painted with it
