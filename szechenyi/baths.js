@@ -7,7 +7,7 @@
    phones and landscape on wide screens (`arena`), and the camera backs away
    until all of it fits.
    ========================================================================== */
-import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, props } from "../assets/js/gfx.js?v=20261223e";
+import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, props } from "../assets/js/gfx.js?v=20261223f";
 
 const { sfx, fx, store } = window.Jam;
 const I18n = window.I18n, H3 = window.Hedgehog3D, Hedgehog = window.Hedgehog, { t } = I18n;

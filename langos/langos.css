@@ -28,12 +28,12 @@ body {
 .stall {
   position: relative; border-radius: 20px 20px 16px 16px; overflow: hidden;
   border: 4px solid #2e1a0d; box-shadow: 0 0 0 2px rgba(255, 200, 120, .12), 0 20px 40px -16px rgba(0, 0, 0, .8), 0 0 60px -10px rgba(255, 160, 60, .3);
-  background: #5a3520 url(../assets/img/langos/wall.webp?v=20261223e) 50% 100% / 100% 100% no-repeat;
+  background: #5a3520 url(../assets/img/langos/wall.webp?v=20261223f) 50% 100% / 100% 100% no-repeat;
 }
 
 /* roof: snowy beam, striped awning, string lights, bulb sign */
 .roof { position: relative; height: 60px; }
-.awning { position: absolute; top: 0; left: -2px; right: -2px; height: 48px; background: url(../assets/img/langos/awning.webp?v=20261223e) 50% 0 / 100% 100% no-repeat; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, .45)); }
+.awning { position: absolute; top: 0; left: -2px; right: -2px; height: 48px; background: url(../assets/img/langos/awning.webp?v=20261223f) 50% 0 / 100% 100% no-repeat; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, .45)); }
 
 
 .lights { position: absolute; left: 6px; right: 6px; top: 39px; height: 22px; }
@@ -103,7 +103,7 @@ body {
 .chef.hop { animation: hop .5s ease; }
 @keyframes hop { 40% { transform: translateY(-12px); } }
 
-.counter { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 3; background: url(../assets/img/langos/counter.webp?v=20261223e) 50% 0 / 100% 100% no-repeat; box-shadow: 0 -6px 12px rgba(0, 0, 0, .35); }
+.counter { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 3; background: url(../assets/img/langos/counter.webp?v=20261223f) 50% 0 / 100% 100% no-repeat; box-shadow: 0 -6px 12px rgba(0, 0, 0, .35); }
 
 .till { position: absolute; left: 152px; bottom: calc(100% - 8px); width: 62px; transform-origin: bottom center; }
 .till img { display: block; width: 100%; height: auto; }
@@ -206,7 +206,7 @@ body {
 
 /* plate (Hungarian folk rim) */
 .plate { position: relative; width: 100%; max-width: 240px; aspect-ratio: 4 / 3; }
-.plate::before { content: ""; position: absolute; inset: 0; background: url(../assets/img/langos/plate.webp?v=20261223e) center / 100% 100% no-repeat; }
+.plate::before { content: ""; position: absolute; inset: 0; background: url(../assets/img/langos/plate.webp?v=20261223f) center / 100% 100% no-repeat; }
 
 .on-plate { position: absolute; inset: 8% 13% 13%; z-index: 1; display: grid; place-items: center; }
 .on-plate .lg { width: 100%; height: auto; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .25)); }

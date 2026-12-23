@@ -7,6 +7,7 @@ Every page is in Portuguese and English (EN/PT button in the top bar; the choice
 | Game | Folder | What it is |
 |---|---|---|
 | Corrida para o Barco | `corrida/` | side-scrolling platformer drawn in 3D (three.js) on New Year's Eve, 23:50 to midnight: Liszt Ferenc airport → Heroes' Square → Christmas market → Chain Bridge → Danube bank, then onto the boat for the countdown and fireworks. Arrows/AD + Space, or arrow buttons + jump button on phones. |
+| Guerra de Bolas de Neve | `neve/` | 3D (three.js), two players on one screen: the phone lies between them (tall screen, seen from above) or they sit side by side (wide screen). Drag and let go to throw, tap to walk; trees and snowmen give cover until they fall. Best of 3 rounds of 60 s, next hit wins on a tie. Keyboard: WASD + Space against arrows + Enter. |
 | Fala Húngaro! | `magyar/` | Travel Hungarian: flashcards with pronunciation hints and 🔊 (the browser's Hungarian voice), then a 10-question game. Thank you, you're welcome, Happy New Year, ordering a lángos or a kürtőskalács… |
 | Banca de Lángos | `langos/` | Cooking game at the Christmas market: fry the dough in the golden zone, add toppings in the order on the ticket, serve before patience runs out. 8 customers a day. |
 | Zoo Café | `zoocafe/` | Inspired by the real Zoo Café: seven animals peek out of baskets, cups and sofas; tap the one a guest asks for (in Hungarian) and it goes to their table. 75 seconds, streaks, cake thieves, a chameleon that blends in. |
@@ -25,7 +26,7 @@ assets/js/gfx.js        shared look of the 3D games: glow, reflections, textures
 assets/js/hedgehog.js   pictures of those models for the hub, quiz, lángos and Hungarian pages
 assets/art/             the site icon
 assets/css/theme.css    shared look
-corrida/  magyar/  langos/  quiz/  szechenyi/  zoocafe/
+corrida/  neve/  magyar/  langos/  quiz/  szechenyi/  zoocafe/
 ```
 
 To add a game: make a folder with an `index.html` (copy `quiz/` as a starting point) and add it to the `GAMES` list in `index.html`.
@@ -36,7 +37,7 @@ To add a game: make a folder with an `index.html` (copy `quiz/` as a starting po
 python3 tools/serve.py 8771
 ```
 
-Then open http://localhost:8771. `corrida/?debug` exposes `window.__race` (`info()`, `warp(distance)`, the inputs); `tools/bot.js` uses it to play the whole course and report whether it can be finished. After changing the course, also run `tools/reach.js`: `__reach()` lists gift boxes and cakes no jump can get, and `__gifts()` (after starting a race) opens every box with the real physics and says how many clumsy attempts it took. `szechenyi/?debug` and `tools/bath-bot.js` do the same for the baths. `zoocafe/?debug` exposes `window.__zoo`.
+Then open http://localhost:8771. `corrida/?debug` exposes `window.__race` (`info()`, `warp(distance)`, the inputs); `tools/bot.js` uses it to play the whole course and report whether it can be finished. After changing the course, also run `tools/reach.js`: `__reach()` lists gift boxes and cakes no jump can get, and `__gifts()` (after starting a race) opens every box with the real physics and says how many clumsy attempts it took. `szechenyi/?debug` and `tools/bath-bot.js` do the same for the baths. `zoocafe/?debug` exposes `window.__zoo`. `neve/?debug` and `tools/snow-bot.js` play a snowball match with both sides.
 
 ## Publishing
 
@@ -58,4 +59,4 @@ All the art is made by scripts, so it can be changed and rendered again (needs B
 
 Example: `blender -b --factory-startup -P tools/food.py -- /tmp/out toppings`
 
-After changing any script, stylesheet, picture or model, replace the `?v=20261223e` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css`, `zoocafe/zoocafe.css` and `index.html`), so returning visitors do not mix old and new files.
+After changing any script, stylesheet, picture or model, replace the `?v=20261223f` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css`, `zoocafe/zoocafe.css` and `index.html`), so returning visitors do not mix old and new files.

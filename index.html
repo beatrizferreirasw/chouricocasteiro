@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/theme.css?v=20261223e">
+  <link rel="stylesheet" href="assets/css/theme.css?v=20261223f">
   <style>
     .hero { position: relative; z-index: 1; text-align: center; padding: calc(14px + var(--safe-top)) 16px 0; }
     .hero-actions { position: absolute; top: calc(12px + var(--safe-top)); right: clamp(12px, 4vw, 28px); display: flex; gap: 8px; }
@@ -79,7 +79,7 @@
     <p class="sub" id="sub">Dois ouriços cacheiros, uma cidade com duas margens, lángos saborosos e fogo de artifício sobre o Danúbio.</p>
 
     <div class="scene" aria-hidden="true">
-      <img class="sky" src="assets/img/city/budapest.webp?v=20261223e" alt="" width="1920" height="1200">
+      <img class="sky" src="assets/img/city/budapest.webp?v=20261223f" alt="" width="1920" height="1200">
       <div class="pair" id="pair"><div></div><div></div></div>
     </div>
   </header>
@@ -95,11 +95,11 @@
   </section>
   <footer class="foot" data-i18n="hub.foot">Feito com ❤️ (e muita páprica) · Boldog új évet! 🎆</footer>
 
-  <script src="assets/js/jam.js?v=20261223e"></script>
-  <script src="assets/js/i18n.js?v=20261223e"></script>
-  <script src="assets/js/hedgehog.js?v=20261223e"></script>
-  <script src="assets/js/account.js?v=20261223e"></script>
-  <script src="assets/js/tickets.js?v=20261223e"></script>
+  <script src="assets/js/jam.js?v=20261223f"></script>
+  <script src="assets/js/i18n.js?v=20261223f"></script>
+  <script src="assets/js/hedgehog.js?v=20261223f"></script>
+  <script src="assets/js/account.js?v=20261223f"></script>
+  <script src="assets/js/tickets.js?v=20261223f"></script>
   <script>
     (function () {
 
@@ -124,6 +124,10 @@
           title: { pt: "Corrida para o Barco", en: "Race to the Boat" },
           text: { pt: "São 23:50 da passagem de ano e o barco sai à meia-noite! Saltem por Budapeste, do aeroporto ao Danúbio: pombos, bolas de neve, presentes e pontes.", en: "It's 23:50 on New Year's Eve and the boat leaves at midnight! Jump across Budapest from the airport to the Danube: pigeons, snowballs, gift boxes and bridges." },
           tags: { pt: ["Plataformas 3D", "Ano Novo", "Saltar"], en: ["3D platformer", "New Year", "Jumping"] } },
+        { href: "neve/", ico: "❄️", accent: "#9fd8ff", best: "neve-wins", bestFmt: (v) => `🏆 Chouriço ${v[0]} – ${v[1]} Casteiro`,
+          title: { pt: "Guerra de Bolas de Neve", en: "Snowball Fight" },
+          text: { pt: "Para dois no mesmo ecrã! Deitem o telemóvel entre vocês, apontem, atirem e escondam-se atrás dos pinheiros. Ganha quem vencer 2 de 3 rondas.", en: "For two on one screen! Lay the phone between you, aim, throw and hide behind the fir trees. Best of 3 rounds wins." },
+          tags: { pt: ["2 jogadores", "3D", "60 segundos"], en: ["2 players", "3D", "60 seconds"] } },
         { href: "magyar/", ico: "🗣️", accent: "#ff7eb6", best: "magyar-best", bestFmt: (v) => `🏆 ${v}/10`,
           title: { pt: "Fala Húngaro!", en: "Speak Hungarian!" },
           text: { pt: "Köszönöm, szívesen, Boldog új évet! Aprendam as frases que dão jeito na viagem — até pedir um lángos ou um kürtőskalács.", en: "Köszönöm, szívesen, Boldog új évet! Learn the phrases you'll need on the trip — even how to order a lángos or a chimney cake." },
