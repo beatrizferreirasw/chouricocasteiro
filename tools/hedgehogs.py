@@ -269,9 +269,9 @@ def material(name, rough, metal=0., coat_=0., emit=0., sss=0.):
 def hair_material():
     m = bpy.data.materials.new("hair"); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; N.clear(); o = N.new("ShaderNodeOutputMaterial"); a = N.new("ShaderNodeAttribute"); a.attribute_name = "Col"; h = N.new("ShaderNodeBsdfHairPrincipled"); h.parametrization = "COLOR"; h.inputs["Roughness"].default_value = .42; h.inputs["Radial Roughness"].default_value = .5; K.new(a.outputs["Color"], h.inputs["Color"]); d = N.new("ShaderNodeBsdfDiffuse"); K.new(a.outputs["Color"], d.inputs["Color"]); x = N.new("ShaderNodeMixShader"); x.inputs[0].default_value = .45; K.new(h.outputs[0], x.inputs[1]); K.new(d.outputs[0], x.inputs[2]); K.new(x.outputs[0], o.inputs["Surface"]); return m
 bl = lambda p: np.stack([p[..., 0], -p[..., 2], p[..., 1]], -1).astype(np.float32)
-def pictures(i, shots):
+def pictures(i, shots, made=None, span=None):                         # made = another model (parts, strands), framed `span` high (tools/pets.py)
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
-    P, H, _ = build(i, True); sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = int(opt.get("samples", 96)); sc.cycles.use_denoising = True; sc.render.film_transparent = True; sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.view_settings.exposure = float(opt.get('exp', .48))
+    P, H = made or build(i, True)[:2]; sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = int(opt.get("samples", 96)); sc.cycles.use_denoising = True; sc.render.film_transparent = True; sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.view_settings.exposure = float(opt.get('exp', .48))
     try:
         pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "METAL"; pr.get_devices()
         for dv in pr.devices: dv.use = dv.type == "METAL"
@@ -285,15 +285,17 @@ def pictures(i, shots):
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam; objs = []
     for shot in shots:
         for o in objs: bpy.data.objects.remove(o, do_unlink=True)
-        objs = []; face = shot == "face"; ref = shot == "ref"; M = pose_mats("stand" if face or ref else shot); turn = float(opt.get("turn", 0 if ref else .12 if face else .22)); T = rot(0, turn, 0)
+        objs = []; face = shot == "face"; ref = shot == "ref"; M = pose_mats("stand" if face or ref or made else shot); turn = float(opt.get("turn", 0 if ref else .12 if face else .22)); T = rot(0, turn, 0)
         for mat in mats:
             Q = [q for q in P if q.mat == mat]
             if not Q: continue
             off = np.cumsum([0] + [len(q.v) for q in Q]); v = bl(np.concatenate([posed(M, q.v, q.J, q.W) for q in Q]) @ T.T); f = np.concatenate([q.f + o for q, o in zip(Q, off)]); me = bpy.data.meshes.new(mat); me.from_pydata(v.tolist(), [], f.tolist()); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); at = me.attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.concatenate([np.concatenate([q.c for q in Q]), np.ones((len(v), 1))], 1).astype(np.float32).ravel()); me.materials.append(mats[mat]); o = bpy.data.objects.new(mat, me); sc.collection.objects.link(o); objs.append(o)
         for pts, c, J, W, r, n, L in H:
             m, k = pts.shape[:2]; v = bl(posed(M, pts.reshape(-1, 3), np.repeat(J, k, 0), np.repeat(W, k, 0)) @ T.T); cu = bpy.data.hair_curves.new("fur"); cu.add_curves([k] * m); cu.attributes["position"].data.foreach_set("vector", v.ravel()); ra = cu.attributes.get("radius") or cu.attributes.new("radius", "FLOAT", "POINT"); ra.data.foreach_set("value", np.tile(r * np.linspace(1, .12, k), m).astype(np.float32)); at = cu.attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.concatenate([np.clip(c[:, None] * mix(A(.80, .70, .66), A(1.10, 1.10, 1.10), np.linspace(0, 1, k) ** .8)[None], 0, .97), np.ones((m, k, 1))], 2).reshape(-1, 4).astype(np.float32).ravel()); cu.materials.append(hm); o = bpy.data.objects.new("fur", cu); sc.collection.objects.link(o); objs.append(o)
-        z = float(opt.get("scale", 1)); W_, H_ = (256, 256) if face else (640, 640) if ref else (600, 660); sc.render.resolution_x, sc.render.resolution_y = int(W_ * z), int(H_ * z); cam.data.sensor_fit = "VERTICAL"; cam.data.angle = math.radians(12.5 if face else 18.5); at_, tg = (A(.0, .80, 4.8), A(0, .70, 0)) if face else (A(0, .80, 4.8), A(0, .605, 0)); cam.location = bl(at_).tolist(); cam.rotation_euler = (Vector(bl(tg).tolist()) - cam.location).to_track_quat("-Z", "Y").to_euler()
-        sc.render.image_settings.file_format = opt.get("fmt", "WEBP"); sc.render.image_settings.color_mode = "RGBA"; sc.render.image_settings.quality = 88; sc.render.filepath = f"{OUT}/{i}-{shot}"; bpy.ops.render.render(write_still=True)
+        z = float(opt.get("scale", 1)); W_, H_ = (256, 256) if face else (640, 640) if ref else (600, 660); sc.render.resolution_x, sc.render.resolution_y = int(W_ * z), int(H_ * z); cam.data.sensor_fit = "VERTICAL"; cam.data.angle = math.radians(12.5 if face else 18.5); at_, tg = (A(.0, .80, 4.8), A(0, .70, 0)) if face else (A(0, .80, 4.8), A(0, .605, 0))
+        if span: sc.render.resolution_x = sc.render.resolution_y = int(480 * z); cam.data.angle = 2 * math.atan(span / 9.6); tg = A(0, span / 2 - .03, 0); at_ = tg + A(0, .35, 4.79)
+        cam.location = bl(at_).tolist(); cam.rotation_euler = (Vector(bl(tg).tolist()) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        sc.render.image_settings.file_format = opt.get("fmt", "WEBP"); sc.render.image_settings.color_mode = "RGBA"; sc.render.image_settings.quality = 88; sc.render.filepath = f"{OUT}/{i}" if made else f"{OUT}/{i}-{shot}"; bpy.ops.render.render(write_still=True)
 
 if __name__ == "__main__":
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)

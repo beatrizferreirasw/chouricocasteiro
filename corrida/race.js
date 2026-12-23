@@ -8,7 +8,7 @@
    screen's right is -z. Everything playable is at x = 0 and every solid thing is
    a box in `solids`; scenery stands behind, at x < 0.
    ========================================================================== */
-import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, backdrop, props } from "../assets/js/gfx.js?v=20261222c";
+import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, backdrop, props } from "../assets/js/gfx.js?v=20261223a";
 
 const { sfx, store } = window.Jam;
 const I18n = window.I18n, H3 = window.Hedgehog3D, Hedgehog = window.Hedgehog;
