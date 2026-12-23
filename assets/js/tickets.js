@@ -13,7 +13,7 @@
   const from = document.currentScript.src, base = from.replace(/js\/tickets\.js.*$/, "img/tickets/"), ver = (from.match(/\?.*$/) || [""])[0];
   I18n.add({
     "tk.collection": { pt: "Coleção", en: "Collection" },
-    "tk.locked": { pt: "🔒 Apanhem o barco na Corrida para desbloquear os bilhetes de avião.", en: "🔒 Catch the boat in the Race to unlock the plane tickets." },
+    "tk.locked": { pt: "🔒 Apanha o barco na Corrida para desbloquear a viagem.", en: "🔒 Catch the boat in the Race to unlock the trip." },
     "tk.have": { pt: "Os bilhetes da viagem! Toca num para o ver em grande.", en: "The tickets for the trip! Tap one to see it big." },
     "tk.new": { pt: "🎟️ Bilhetes desbloqueados!", en: "🎟️ Tickets unlocked!" },
     "tk.again": { pt: "🎟️ Os vossos bilhetes", en: "🎟️ Your tickets" },
