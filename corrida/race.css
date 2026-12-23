@@ -72,3 +72,10 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
 @media (max-height: 600px) { .banner { top: 34%; padding: 6px 16px; font-size: 20px; } .banner small { font-size: 12px; } .clock { font-size: 22px; } .hud { top: calc(5px + var(--safe-top)); } }
 @media (max-height: 600px) and (max-width: 780px) { .hud { top: calc(58px + var(--safe-top)); } }
 @media (max-height: 480px) and (min-width: 600px) { .overlay { width: min(680px, calc(100vw - 32px)); } .overlay h1, .overlay h2 { font-size: 28px; } .overlay p { margin-bottom: 8px; line-height: 1.35; } .howto { grid-template-columns: 1fr 1fr; max-width: none; } .overlay .btn.big { min-height: 46px; padding: 8px 24px; } }
+
+/* the tickets won at the end */
+.prize { margin: 4px 0 12px; }
+.prize h3 { margin: 0 0 10px; font: 800 21px/1.1 var(--font-display); color: #fff; }
+.prize .muted { margin: 10px 0 0; }
+#end .duo { margin-top: -10px; } #end .duo .hh { width: 88px; }
+@media (orientation: landscape) and (max-height: 520px) { #end .duo { display: none; } #end p { margin-bottom: 6px; } #prize-tickets { width: min(400px, 100%); margin: 0 auto; } .prize { margin-bottom: 4px; } }

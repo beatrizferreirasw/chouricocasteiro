@@ -51,10 +51,11 @@ All the art is made by scripts, so it can be changed and rendered again (needs B
 | `tools/hedgehogs.py` | the two hedgehogs: 3D models and pictures | `assets/models/`, `assets/img/hedgehog/` |
 | `tools/props.py` | pigeons, snowballs, trees, lamps, bears… (`props.bin`) | `assets/models/` |
 | `tools/art.py` | house fronts, Parliament, Buda Castle, night panorama | `assets/img/city/` |
+| `tools/tickets.py` | the two boarding passes (SVG, photographed with a headless browser), won in the race and kept in the home page collection (`assets/js/tickets.js`) | `assets/img/tickets/` |
 | `tools/pets.py` | the animals of the Zoo Café | `assets/img/zoocafe/` |
 | `tools/cafe.py` | the café room and the guests' table; prints the hiding places for `zoocafe.js` | `assets/img/zoocafe/` |
 | `tools/food.py` | dough, toppings, pot, plate and the lángos stall | `assets/img/langos/` |
 
 Example: `blender -b --factory-startup -P tools/food.py -- /tmp/out toppings`
 
-After changing any script, stylesheet, picture or model, replace the `?v=20261223a` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css`, `zoocafe/zoocafe.css` and `index.html`), so returning visitors do not mix old and new files.
+After changing any script, stylesheet, picture or model, replace the `?v=20261223b` number in all the pages (and in the imports of `corrida/race.js` and `szechenyi/baths.js`, and the pictures named in `assets/css/theme.css`, `langos/langos.css`, `zoocafe/zoocafe.css` and `index.html`), so returning visitors do not mix old and new files.

@@ -50,7 +50,7 @@ body {
 /* the night panorama behind a page (rendered in Blender, tools/art.py) */
 body.city::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(10, 16, 48, .30), rgba(10, 16, 48, .62) 55%, rgba(10, 16, 48, .80)), url(../img/city/budapest.webp?v=20261223a) 50% 100% / cover no-repeat;
+  background: linear-gradient(180deg, rgba(10, 16, 48, .30), rgba(10, 16, 48, .62) 55%, rgba(10, 16, 48, .80)), url(../img/city/budapest.webp?v=20261223b) 50% 100% / cover no-repeat;
 }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 body.leaving { animation: page-out .25s ease both; }

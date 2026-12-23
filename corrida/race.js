@@ -8,7 +8,7 @@
    screen's right is -z. Everything playable is at x = 0 and every solid thing is
    a box in `solids`; scenery stands behind, at x < 0.
    ========================================================================== */
-import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, backdrop, props } from "../assets/js/gfx.js?v=20261223a";
+import { THREE, stage, canvasTex, snowNormal, waterNormal, rounded, bake, facade, backdrop, props } from "../assets/js/gfx.js?v=20261223b";
 
 const { sfx, store } = window.Jam;
 const I18n = window.I18n, H3 = window.Hedgehog3D, Hedgehog = window.Hedgehog;
@@ -282,7 +282,7 @@ const heroes = pair.map(({ idx: i }) => { const g = H3.build(THREE, i); g.rotati
 const blobs = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0x0a0a1e, transparent: true, opacity: 0.42, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); return m; });
 
 /* -------------------------------------------------------------- state */
-let state = "intro", time = 0, clock = CLOCK_START, cakeN = 0, hearts = 3, section_ = -1, checkpoint = 1, ending = null, trail = [], lastEnd = null, wasRecord = false;
+let state = "intro", time = 0, clock = CLOCK_START, cakeN = 0, hearts = 3, section_ = -1, checkpoint = 1, ending = null, trail = [], lastEnd = null, wasRecord = false, newPrize = false;
 const RIGHT = Math.PI - 0.5, LEFT = 0.5;       // running directions, turned a little so the faces show
 const p = { x: 0, y: 0, z: -1, vx: 0, vy: 0, vz: 0, ground: false, on: null, coyote: 0, inv: 0, hurt: 0, face: RIGHT, dir: 1, dist: 0 };
 const mate = { x: -0.7, y: 0, z: 0, face: RIGHT, dist: 0, moving: false, off: 1.2 };
@@ -469,10 +469,12 @@ function showEnd(kind, relabel) {
   lastEnd = kind; const [a, b] = pair, won = kind === "win"; const mood = won ? "happy" : "sad";
   $("end-duo").innerHTML = Hedgehog.svg(a, { pose: mood, label: false }) + Hedgehog.svg(b, { pose: mood, flip: true, label: false });
   if (won) {
-    if (!relabel) { const prev = store.get(BEST, null); wasRecord = prev == null || cakeN > prev; if (wasRecord) store.set(BEST, cakeN); }
+    if (!relabel) { const prev = store.get(BEST, null); wasRecord = prev == null || cakeN > prev; if (wasRecord) store.set(BEST, cakeN); newPrize = window.Tickets.unlock(); }
     const l = Math.max(0, Math.round(ending.left)); $("end-h").textContent = t("r.winH"); $("end-text").textContent = t("r.winT", { a: a.name, b: b.name, m: Math.floor(l / 60), s: l % 60, c: cakeN }) + (wasRecord ? t("common.record") : "");
   } else { $("end-h").textContent = t(`r.${kind}H`); $("end-text").textContent = t(`r.${kind}T`); }
-  $("end").hidden = false;
+  $("prize").hidden = !won;
+  if (won) { $("prize-h").textContent = t(newPrize ? "tk.new" : "tk.again"); window.Tickets.show($("prize-tickets"), { reveal: newPrize && !relabel }); }
+  $("end").hidden = false; if (!relabel) $("end").scrollTop = 0;
 }
 function labels() {
   document.title = t("r.title") + " · " + (I18n.lang === "pt" ? "Ouriços em Budapeste" : "Hedgehogs in Budapest");

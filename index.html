@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/theme.css?v=20261223a">
+  <link rel="stylesheet" href="assets/css/theme.css?v=20261223b">
   <style>
     .hero { position: relative; z-index: 1; text-align: center; padding: calc(14px + var(--safe-top)) 16px 0; }
     .hero-actions { position: absolute; top: calc(12px + var(--safe-top)); right: clamp(12px, 4vw, 28px); display: flex; gap: 8px; }
@@ -63,6 +63,9 @@
     .card.locked { opacity: .7; border-style: dashed; box-shadow: none; }
     .card.locked .go { background: rgba(255, 255, 255, .12); color: var(--cream); }
 
+    .collection { position: relative; z-index: 1; width: min(1080px, 100%); margin: 0 auto; padding: 0 14px 34px; text-align: center; }
+    .col-note { margin: 0 auto 18px; max-width: 520px; color: var(--muted); line-height: 1.45; }
+
     .foot { position: relative; z-index: 1; text-align: center; color: var(--muted); padding: 0 16px calc(28px + var(--safe-bottom)); font-size: 14px; }
   </style>
 </head>
@@ -76,7 +79,7 @@
     <p class="sub" id="sub">Dois ouriços cacheiros, uma cidade com duas margens, lángos saborosos e fogo de artifício sobre o Danúbio.</p>
 
     <div class="scene" aria-hidden="true">
-      <img class="sky" src="assets/img/city/budapest.webp?v=20261223a" alt="" width="1920" height="1200">
+      <img class="sky" src="assets/img/city/budapest.webp?v=20261223b" alt="" width="1920" height="1200">
       <div class="pair" id="pair"><div></div><div></div></div>
     </div>
   </header>
@@ -85,12 +88,18 @@
     <h2 class="section-title"><span data-i18n="hub.games">Jogos</span> <span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span></h2>
     <ul class="grid" id="grid" role="list"></ul>
   </main>
+  <section class="collection" id="collection" aria-labelledby="col-h">
+    <h2 class="section-title" id="col-h"><span data-i18n="tk.collection">Coleção</span> <span class="ribbon" aria-hidden="true"><i></i><i></i><i></i></span></h2>
+    <p class="col-note" id="col-note"></p>
+    <div id="col-tickets"></div>
+  </section>
   <footer class="foot" data-i18n="hub.foot">Feito com ❤️ (e muita páprica) · Boldog új évet! 🎆</footer>
 
-  <script src="assets/js/jam.js?v=20261223a"></script>
-  <script src="assets/js/i18n.js?v=20261223a"></script>
-  <script src="assets/js/hedgehog.js?v=20261223a"></script>
-  <script src="assets/js/account.js?v=20261223a"></script>
+  <script src="assets/js/jam.js?v=20261223b"></script>
+  <script src="assets/js/i18n.js?v=20261223b"></script>
+  <script src="assets/js/hedgehog.js?v=20261223b"></script>
+  <script src="assets/js/account.js?v=20261223b"></script>
+  <script src="assets/js/tickets.js?v=20261223b"></script>
   <script>
     (function () {
 
@@ -158,6 +167,8 @@
                      : `<a class="${cls}" style="${style}" href="${g.href}" data-nav>${inner}</a>`}</li>`;
         }).join("");
         Jam.wireLinks(document.getElementById("grid"));
+        document.getElementById("col-note").textContent = t(Tickets.owned() ? "tk.have" : "tk.locked");
+        Tickets.show(document.getElementById("col-tickets"));
       }
       render();
       document.addEventListener("langchange", render);
